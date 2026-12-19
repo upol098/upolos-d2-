@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+# upolos-d2 source tree generator — created by Upol
+set -Eeuo pipefail
+mkdir -p auto config/package-lists config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds .github/workflows scripts
+cat > auto/config <<'EOF'
+#!/bin/sh
+set -e
+lb config noauto --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free-firmware" --binary-images iso-hybrid --debian-installer live --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" --image-name "upolos-d2" "${@}"
+EOF
+cat > config/package-lists/upolos.list.chroot <<'EOF'
+live-boot
+live-config
+live-config-systemd
+xorg
+openbox
+obconf
+tint2
+rofi
+picom
+conky-all
+feh
+nitrogen
+xfce4-terminal
+thunar
+gvfs
+network-manager
+network-manager-gnome
+wpasupplicant
+bluez
+blueman
+pipewire
+wireplumber
+pavucontrol
+firefox-esr
+fonts-dejavu
+fonts-noto-core
+fonts-noto-color-emoji
+arc-theme
+papirus-icon-theme
+python3
+python3-gi
+gir1.2-gtk-3.0
+policykit-1
+sudo
+EOF
+cat > config/includes.chroot/etc/skel/.config/openbox/autostart <<'EOF'
+nitrogen --restore &
+picom --config "$HOME/.config/picom/picom.conf" &
+tint2 &
+conky -c "$HOME/.config/conky/conky.conf" &
+EOF
+cat > config/includes.chroot/etc/skel/.config/openbox/rc.xml <<'EOF'
+<?xml version="1.0"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+ <keyboard>
+  <keybind key="W-Return"><action name="Execute"><command>xfce4-terminal</command></action></keybind>
+  <keybind key="W-d"><action name="Execute"><command>rofi -show drun</command></action></keybind>
+  <keybind key="W-e"><action name="Execute"><command>thunar</command></action></keybind>
+  <keybind key="W-f"><action name="Execute"><command>firefox-esr</command></action></keybind>
+ </keyboard>
+ <theme><name>Arc-Dark</name><titleLayout>NLIMC</titleLayout></theme>
+ <desktops><number>1</number><names><name>UPOLOS / D2</name></names></desktops>
+</openbox_config>
+EOF
+cat > config/includes.chroot/etc/skel/.config/picom/picom.conf <<'EOF'
+backend = "xrender";
+vsync = false;
+shadow = true;
+shadow-radius = 10;
+shadow-opacity = 0.20;
+fading = true;
+fade-delta = 5;
+inactive-opacity = 0.96;
+blur-method = "none";
+EOF
+cat > config/includes.chroot/etc/skel/.config/conky/conky.conf <<'EOF'
+conky.config = { alignment='top_right', background=false, double_buffer=true, update_interval=2, own_window=true, own_window_type='desktop', own_window_argb_visual=true, own_window_argb_value=125, minimum_width=220, use_xft=true, font='DejaVu Sans:size=9', default_color='E8F1FF', draw_shades=false };
+conky.text = [[
+${font DejaVu Sans:bold:size=13}UPOLOS / D2${font}
+${color #66D9EF}SYSTEM STATUS${color}
+Host: ${nodename}
+Kernel: ${kernel}
+Uptime: ${uptime}
+CPU: ${cpu}% ${cpubar 5}
+RAM: ${mem} / ${memmax}
+${membar 5}
+Root: ${fs_used /} / ${fs_size /}
+${fs_bar 5 /}
+]];
+EOF
+cat > config/includes.chroot/etc/skel/.config/tint2/tint2rc <<'EOF'
+panel_items = LTSC
+panel_position = bottom center horizontal
+panel_size = 92% 38
+panel_margin = 0 12
+panel_padding = 8 4 8
+panel_layer = top
+taskbar_mode = single_desktop
+task_icon = 1
+task_text = 1
+time1_format = %H:%M
+time2_format = %A, %d %B
+clock_font = DejaVu Sans 10
+EOF
+cat > config/includes.chroot/etc/skel/.config/rofi/config.rasi <<'EOF'
+configuration { modi: "drun,run,window"; show-icons: true; font: "Noto Sans 11"; width: 42%; lines: 8; border-radius: 12px; }
+* { bg: #101725ee; fg: #e8f1ff; accent: #66d9ef; background-color: @bg; text-color: @fg; }
+window { border: 1px; border-color: @accent; padding: 18px; }
+EOF
+cat > config/includes.chroot/usr/share/backgrounds/upolos-d2.svg <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#070d19"/><stop offset=".6" stop-color="#102746"/><stop offset="1" stop-color="#080d18"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><g fill="none" stroke="#4cc9e8" stroke-opacity=".2"><circle cx="1430" cy="340" r="250"/><circle cx="1430" cy="340" r="390"/><path d="M0 900L700 160 1300 1000 1920 300"/></g><text x="110" y="470" fill="#eaf6ff" font-family="sans-serif" font-size="86" letter-spacing="12">UPOLOS</text><text x="118" y="535" fill="#66d9ef" font-family="sans-serif" font-size="25" letter-spacing="9">D E S K T O P   S Y S T E M</text></svg>
+EOF
+cat > config/includes.chroot/usr/local/sbin/upolos-lock-profile <<'EOF'
+#!/bin/sh
+set -eu
+case "${1:-}" in Nebula|Pulse|Stealth|Nova) p="$1";; *) exit 2;; esac
+install -d -m 0755 /etc/upolos-d2
+[ ! -e /etc/upolos-d2/profile ] || exit 1
+printf '%s\n' "$p" > /etc/upolos-d2/profile
+chmod 0444 /etc/upolos-d2/profile
+EOF
+cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
+#!/usr/bin/env python3
+import os, subprocess, gi
+gi.require_version("Gtk","3.0")
+from gi.repository import Gtk
+lock="/etc/upolos-d2/profile"
+if os.path.exists(lock): raise SystemExit("Profile already selected; reinstall to change.")
+profiles={"Nebula":"Deep-space blue • balanced effects","Pulse":"Cyan highlights • lively accents","Stealth":"Minimal dark • low visual overhead","Nova":"Aurora • luminous accents"}
+w=Gtk.Window(title="Welcome to upolos-d2"); w.set_border_width(24); w.set_default_size(460,300)
+b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14); w.add(b)
+b.pack_start(Gtk.Label(label="UPOLOS / D2"),False,False,0)
+b.pack_start(Gtk.Label(label="Choose once. Changing edition later requires reinstalling."),False,False,0)
+c=Gtk.ComboBoxText()
+for p in profiles:c.append_text(p)
+c.set_active(0); b.pack_start(c,False,False,0)
+d=Gtk.Label(label=profiles["Nebula"]); b.pack_start(d,False,False,0)
+c.connect("changed",lambda x:d.set_text(profiles[x.get_active_text()]))
+def confirm(_):
+ p=c.get_active_text()
+ q=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Lock "+p+" edition?")
+ if q.run()==Gtk.ResponseType.OK: subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=False); w.destroy()
+ q.destroy()
+btn=Gtk.Button(label="Confirm edition"); btn.connect("clicked",confirm); b.pack_end(btn,False,False,0)
+w.connect("destroy",Gtk.main_quit); w.show_all(); Gtk.main()
+EOF
+cat > config/includes.chroot/etc/xdg/autostart/upolos-firstboot.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=upolos-d2 First Boot Setup
+Exec=/usr/local/bin/upolos-profile
+X-GNOME-Autostart-enabled=true
+EOF
+cat > config/includes.chroot/etc/sudoers.d/upolos-profile <<'EOF'
+%sudo ALL=(root) NOPASSWD: /usr/local/sbin/upolos-lock-profile Nebula, /usr/local/sbin/upolos-lock-profile Pulse, /usr/local/sbin/upolos-lock-profile Stealth, /usr/local/sbin/upolos-lock-profile Nova
+EOF
+cat > scripts/build-iso.sh <<'EOF'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$0")/.."
+[[ $EUID -eq 0 ]] || { echo "Run with sudo: sudo $0"; exit 1; }
+command -v lb >/dev/null || { echo "Install live-build first"; exit 1; }
+chmod +x auto/config
+lb clean --purge || true
+lb config
+lb build
+EOF
+cat > .github/workflows/build-iso.yml <<'EOF'
+name: Build upolos-d2 ISO
+on: {workflow_dispatch: {}, push: {branches: [main, feature/upolos-d2-source]}}
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+      - run: sudo ./scripts/build-iso.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: upolos-d2-iso, path: "*.iso", if-no-files-found: warn}
+EOF
+chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
+echo "Generated upolos-d2 source tree. Review README before building."
