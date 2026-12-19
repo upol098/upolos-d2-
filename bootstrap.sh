@@ -8,9 +8,10 @@ set -e
 lb config noauto --mode debian --distribution bookworm --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --binary-images iso-hybrid --debian-installer live --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
 EOF
 cat > config/archives/upolos-security.list.chroot <<'EOF'
-deb https://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
+deb http://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
 EOF
 cat > config/package-lists/upolos.list.chroot <<'EOF'
+ca-certificates
 live-boot
 live-config
 live-config-systemd
