@@ -35,6 +35,10 @@ blueman
 pipewire
 wireplumber
 pavucontrol
+# Keep the GStreamer HTTP backend dependency explicit for live-build's
+# second live-packages APT pass (Debian Bookworm provides libsoup 3).
+libsoup-3.0-0
+gstreamer1.0-plugins-good
 firefox-esr
 fonts-dejavu
 fonts-noto-core
