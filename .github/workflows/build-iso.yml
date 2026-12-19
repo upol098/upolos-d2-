@@ -38,25 +38,24 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
-      - name: Fix live-build Debian Contents index path
+      - name: Patch every live-build Contents index script
         run: |
           set -euo pipefail
-          script="$(grep -RIl 'LB_PARENT_DISTRIBUTION.*Contents-.*LB_ARCHITECTURES' /usr/lib/live/build 2>/dev/null | head -n 1 || true)"
-          if [ -z "$script" ]; then
-            script="$(grep -RIl 'Contents-.*LB_ARCHITECTURES' /usr/lib/live/build 2>/dev/null | head -n 1 || true)"
-          fi
-          if [ -z "$script" ]; then
-            echo "Could not locate live-build Contents index lookup"
+          mapfile -t scripts < <(sudo grep -RIl 'Contents-.*LB_ARCHITECTURES' /usr/lib/live /usr/share/live 2>/dev/null || true)
+          if [ "${#scripts[@]}" -eq 0 ]; then
+            echo "No live-build Contents index script found"
             exit 1
           fi
-          sudo sed -i \
-            -e 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
-            -e 's|/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
-            "$script"
-          echo "Patched live-build Contents index URLs:"
-          grep -n 'Contents-' "$script"
-          if grep -Eq '/dists/\$\{LB_(PARENT_)?DISTRIBUTION\}/Contents-\$\{LB_ARCHITECTURES\}\.gz' "$script"; then
-            echo "An unpatched Contents URL remains"
+          for script in "${scripts[@]}"; do
+            sudo sed -i \
+              -e 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+              -e 's|/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+              "$script"
+            echo "Patched: $script"
+            grep -n 'Contents-' "$script" || true
+          done
+          if sudo grep -RInE '/dists/\$\{LB_(PARENT_)?DISTRIBUTION\}/Contents-\$\{LB_ARCHITECTURES\}\.gz' /usr/lib/live /usr/share/live 2>/dev/null; then
+            echo "An unpatched live-build Contents URL remains"
             exit 1
           fi
       - name: Build ISO
