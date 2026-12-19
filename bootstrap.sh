@@ -35,10 +35,6 @@ blueman
 pipewire
 wireplumber
 pavucontrol
-# Keep the GStreamer HTTP backend dependency explicit for live-build's
-# second live-packages APT pass (Debian Bookworm provides libsoup 3).
-libsoup-3.0-0
-gstreamer1.0-plugins-good
 firefox-esr
 fonts-dejavu
 fonts-noto-core
@@ -173,19 +169,6 @@ lb clean --purge || true
 lb config
 lb build
 EOF
-cat > .github/workflows/build-iso.yml <<'EOF'
-name: Build upolos-d2 ISO
-on: {workflow_dispatch: {}, push: {branches: [main, feature/upolos-d2-source]}}
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
-      - run: sudo ./scripts/build-iso.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: upolos-d2-iso, path: "*.iso", if-no-files-found: warn}
-EOF
+# The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
 echo "Generated upolos-d2 source tree. Review README before building."
