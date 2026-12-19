@@ -38,6 +38,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+      - name: Fix live-build Debian Contents index path
+        run: |
+          set -euo pipefail
+          script="$(grep -RIl 'LB_PARENT_DISTRIBUTION.*Contents-.*LB_ARCHITECTURES' /usr/lib/live/build 2>/dev/null | head -n 1 || true)"
+          if [ -z "$script" ]; then
+            script="$(grep -RIl 'Contents-.*LB_ARCHITECTURES' /usr/lib/live/build 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -z "$script" ]; then
+            echo "Could not locate live-build Contents index lookup"
+            exit 1
+          fi
+          sudo sed -i 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' "$script"
+          grep -n 'Contents-' "$script"
       - name: Build ISO
         run: sudo ./scripts/build-iso.sh
       - name: Upload ISO artifact
