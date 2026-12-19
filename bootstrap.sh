@@ -167,6 +167,15 @@ command -v lb >/dev/null || { echo "Install live-build first"; exit 1; }
 chmod +x auto/config
 lb clean --purge || true
 lb config
+
+# live-build's syslinux binary stage copies these from /root/isolinux.
+# lb clean --purge removes that directory, so stage the files only after cleanup/config.
+install -d -m 0755 /root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+test -s /root/isolinux/isolinux.bin
+test -s /root/isolinux/vesamenu.c32
+
 lb build
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
