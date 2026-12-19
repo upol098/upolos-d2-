@@ -5,7 +5,7 @@ mkdir -p auto config/package-lists config/includes.chroot/etc/skel/.config/{open
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
-lb config noauto --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free-firmware" --binary-images iso-hybrid --debian-installer live --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" --image-name "upolos-d2" "${@}"
+lb config noauto --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free-firmware" --binary-images iso-hybrid --debian-installer live --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
 EOF
 cat > config/package-lists/upolos.list.chroot <<'EOF'
 live-boot
