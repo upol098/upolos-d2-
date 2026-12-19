@@ -1,0 +1,84 @@
+name: Build and download upolos-d2 ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_iso:
+        description: Build a bootable ISO image
+        required: true
+        type: boolean
+        default: true
+  push:
+    branches:
+      - main
+      - feat/upolos-app-suite-store
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upolos-d2-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-iso:
+    if: github.event_name != 'workflow_dispatch' || inputs.build_iso
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install ISO build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+
+      - name: Generate live-build project
+        run: |
+          bash bootstrap.sh
+          chmod +x scripts/build-iso.sh auto/config
+
+      - name: Build bootable ISO
+        run: sudo ./scripts/build-iso.sh
+
+      - name: Find generated ISO
+        id: iso
+        shell: bash
+        run: |
+          shopt -s nullglob
+          images=( *.iso )
+          if (( ${#images[@]} == 0 )); then
+            echo "No ISO was generated." >&2
+            find . -maxdepth 3 -type f -name '*.iso' -print
+            exit 1
+          fi
+          printf 'files<<EOF\n' >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${images[@]}" >> "$GITHUB_OUTPUT"
+          printf 'EOF\n' >> "$GITHUB_OUTPUT"
+          printf 'Generated ISO(s):\n'
+          printf '%s\n' "${images[@]}"
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: upolos-d2-iso-${{ github.sha }}
+          path: |
+            *.iso
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build result
+        if: success()
+        run: |
+          {
+            echo "## upolos-d2 ISO build complete"
+            echo
+            echo "The ISO is attached to this workflow run as the artifact **upolos-d2-iso-${GITHUB_SHA}**."
+            echo "Open the run's **Artifacts** section and download the ZIP, then extract the ISO."
+            echo
+            echo "This is a development build; test it in a virtual machine before considering physical installation."
+          } >> "$GITHUB_STEP_SUMMARY"
