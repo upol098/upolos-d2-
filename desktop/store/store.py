@@ -5,8 +5,9 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal, Slot, QProcess, QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
-ROOT=Path(__file__).resolve().parents[2]
+QML=Path(__file__).resolve().with_name("Store.qml")
 PACKAGES={"chromium":"chromium","files":"thunar","terminal":"xfce4-terminal","gallery":"gthumb","player":"mpv","editor":"mousepad","pdf":"evince","archive":"file-roller","calculator":"gnome-calculator","monitor":"gnome-system-monitor","screenshots":"flameshot","bluetooth":"blueman","audio":"pavucontrol"}
+COMMANDS={"chromium":["chromium"],"files":["thunar"],"terminal":["xfce4-terminal"],"gallery":["gthumb"],"player":["mpv"],"editor":["mousepad"],"pdf":["evince"],"archive":["file-roller"],"calculator":["gnome-calculator"],"monitor":["gnome-system-monitor"],"screenshots":["flameshot"],"bluetooth":["blueman-manager"],"audio":["pavucontrol"]}
 APPS=[
 ("chromium","Chromium Browser","Internet","Chromium-based web browser"),
 ("files","UFiles · File Manager","System","Browse files, USB drives and mounted storage"),
@@ -30,7 +31,7 @@ class StoreBridge(QObject):
  def nativeApps(self):
   out=[]
   for ident,name,group,desc in APPS:
-   p=PACKAGES[ident]; r=subprocess.run(["dpkg-query","-s",p],capture_output=True,text=True)
+   r=subprocess.run(["dpkg-query","-s",PACKAGES[ident]],capture_output=True,text=True)
    out.append({"id":ident,"name":name,"group":group,"description":desc,"installed":r.returncode==0 and "Status: install ok installed" in r.stdout})
   return out
  @Slot(result=str)
@@ -44,8 +45,16 @@ class StoreBridge(QObject):
    self._busy=True; self._status="Requesting administrator permission to install "+package+"…"; self.changed.emit()
    self.process.start("pkexec",["apt-get","install","-y",package]); return
   self.changed.emit()
+ @Slot(str)
+ def launch(self,ident):
+  command=COMMANDS.get(ident)
+  if not command: self._status="This app cannot be launched from UStore."
+  elif not shutil.which(command[0]): self._status="The application is not installed."
+  else:
+   subprocess.Popen(command,start_new_session=True); self._status="Launching "+ident+"."
+  self.changed.emit()
  def finished(self,code,_status):
-  self._busy=False; self._status="Installation completed." if code==0 else "Installation failed or was cancelled. Check network, repositories and permissions."; self.changed.emit()
+  self._busy=False; self._status="Installation completed. Refresh UStore to update its status." if code==0 else "Installation failed or was cancelled. Check network, repositories and permissions."; self.changed.emit()
  def failed(self,_error):
   self._busy=False; self._status="Could not start installer. Check PolicyKit/pkexec."; self.changed.emit()
  @Slot()
@@ -66,7 +75,7 @@ class StoreBridge(QObject):
 def main():
  app=QGuiApplication(sys.argv); app.setApplicationName("UStore"); app.setOrganizationName("Upol")
  engine=QQmlApplicationEngine(); bridge=StoreBridge(); engine.rootContext().setContextProperty("storeBridge",bridge)
- engine.load(QUrl.fromLocalFile(str(ROOT/"desktop"/"store"/"Store.qml")))
+ engine.load(QUrl.fromLocalFile(str(QML)))
  if not engine.rootObjects(): return 1
  return app.exec()
 if __name__=="__main__": raise SystemExit(main())

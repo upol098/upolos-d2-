@@ -46,7 +46,7 @@ ApplicationWindow {
           Label { text: modelData.description; color: "#9db2ce"; font.pixelSize: 11; wrapMode: Text.Wrap }
          }
          Label { text: modelData.installed ? "Installed" : "Available"; color: modelData.installed ? "#82d8b0" : "#9db2ce"; font.pixelSize: 11 }
-         Button { text: modelData.installed ? "Installed" : "Install"; enabled: !modelData.installed; onClicked: storeBridge.install(modelData.id) }
+         Button { text: modelData.installed ? "Open" : "Install"; onClicked: modelData.installed ? storeBridge.launch(modelData.id) : storeBridge.install(modelData.id) }
         }
        }
       }
