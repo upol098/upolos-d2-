@@ -5,7 +5,7 @@ mkdir -p auto config/package-lists config/archives config/includes.chroot/etc/sk
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
-lb config noauto --mode debian --distribution bookworm --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --apt-recommends false --binary-images iso-hybrid --debian-installer false --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
+lb config noauto --mode debian --distribution bookworm --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --apt-recommends false --binary-images iso-hybrid --debian-installer false --memtest none --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
 EOF
 cat > config/archives/upolos-security.list.chroot <<'EOF'
 deb http://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
