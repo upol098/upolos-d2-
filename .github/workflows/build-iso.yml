@@ -37,7 +37,11 @@ jobs:
       - name: Install ISO build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common
+          # Ubuntu's live-build package expects the ISOLINUX payload under /root/isolinux.
+          sudo install -d -m 0755 /root/isolinux
+          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
       - name: Patch every live-build Contents index script
         run: |
           set -euo pipefail
