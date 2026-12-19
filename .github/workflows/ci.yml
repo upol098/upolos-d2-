@@ -1,0 +1,70 @@
+name: upolos-d2 CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/upolos-d2-source]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upolos-d2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-check:
+    name: Generate and validate source
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 libxml2-utils
+      - name: Generate project files
+        run: bash bootstrap.sh
+      - name: Check shell syntax
+        run: |
+          bash -n scripts/build-iso.sh
+          sh -n auto/config
+          sh -n config/includes.chroot/usr/local/sbin/upolos-lock-profile
+      - name: Check Python syntax
+        run: python3 -m py_compile config/includes.chroot/usr/local/bin/upolos-profile
+      - name: Validate Openbox XML
+        run: xmllint --noout config/includes.chroot/etc/skel/.config/openbox/rc.xml
+      - name: Verify key generated files
+        run: |
+          test -s config/package-lists/upolos.list.chroot
+          test -s config/includes.chroot/etc/skel/.config/openbox/autostart
+          test -s config/includes.chroot/usr/share/backgrounds/upolos-d2.svg
+          test -s scripts/build-iso.sh
+          test -s .github/workflows/build-iso.yml
+
+  iso-build:
+    name: Build Debian live ISO
+    runs-on: ubuntu-24.04
+    needs: source-check
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install live-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+      - name: Generate project files
+        run: bash bootstrap.sh
+      - name: Build ISO
+        run: sudo ./scripts/build-iso.sh
+      - name: Upload ISO artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upolos-d2-iso
+          path: "*.iso"
+          if-no-files-found: error
+          retention-days: 7
