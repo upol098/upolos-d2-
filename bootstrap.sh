@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # upolos-d2 source tree generator — created by Upol
 set -Eeuo pipefail
-mkdir -p auto config/package-lists config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds .github/workflows scripts
+mkdir -p auto config/package-lists config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
