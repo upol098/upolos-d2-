@@ -38,13 +38,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common
-          # live-build runs the syslinux stage inside its chroot. Stage the bootloader payload before package installation so it exists
-          # in the chroot when live-build invokes its syslinux binary stage.
-          sudo install -d -m 0755 config/includes.chroot_before_packages/root/isolinux
-          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
-          test -s config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-          test -s config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
+          # Debian's live-build syslinux binary stage explicitly reads these files from /root/isolinux on the runner.
+          # Keep them at that exact host path; includes.chroot is not consulted by this stage.
+          sudo install -d -m 0755 /root/isolinux
+          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+          sudo test -s /root/isolinux/isolinux.bin
+          sudo test -s /root/isolinux/vesamenu.c32
       - name: Patch every live-build Contents index script
         run: |
           set -euo pipefail
