@@ -49,8 +49,16 @@ jobs:
             echo "Could not locate live-build Contents index lookup"
             exit 1
           fi
-          sudo sed -i 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' "$script"
+          sudo sed -i \
+            -e 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+            -e 's|/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+            "$script"
+          echo "Patched live-build Contents index URLs:"
           grep -n 'Contents-' "$script"
+          if grep -Eq '/dists/\$\{LB_(PARENT_)?DISTRIBUTION\}/Contents-\$\{LB_ARCHITECTURES\}\.gz' "$script"; then
+            echo "An unpatched Contents URL remains"
+            exit 1
+          fi
       - name: Build ISO
         run: sudo ./scripts/build-iso.sh
       - name: Upload ISO artifact
