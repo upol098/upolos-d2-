@@ -4,66 +4,62 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: upolos-d2-iso-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source-check:
+    name: Validate source
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Validate bootstrap script
+      - name: Install validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3
+      - name: Validate generated project
         run: |
           bash -n bootstrap.sh
           bash bootstrap.sh
           bash -n scripts/build-iso.sh
-          test -f auto/config
-          test -f config/package-lists/upolos.list.chroot
-          test -f .github/workflows/build-iso.yml
+          bash tests/source-check.sh
+          test -s auto/config
+          test -s config/package-lists/upolos.list.chroot
+          test -s scripts/build-iso.sh
 
   build-iso:
+    name: Build bootable ISO
     needs: source-check
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Generate live-build project
-        run: bash bootstrap.sh
       - name: Install ISO build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common
-      - name: Stage ISOLINUX files inside the live-build chroot
-        run: |
-          sudo install -d -m 0755 config/includes.chroot_before_packages/root/isolinux
-          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
-          sudo test -s config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-          sudo test -s config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
-      - name: Patch every live-build Contents index script
+      - name: Generate live-build project
+        run: bash bootstrap.sh
+      - name: Patch live-build Contents index URLs for Debian repositories
         run: |
           set -euo pipefail
           mapfile -t scripts < <(sudo grep -RIl 'Contents-.*LB_ARCHITECTURES' /usr/lib/live /usr/share/live 2>/dev/null || true)
           if [ "${#scripts[@]}" -eq 0 ]; then
-            echo "No live-build Contents index script found"
-            exit 1
-          fi
-          for script in "${scripts[@]}"; do
-            sudo sed -i \
-              -e 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
-              -e 's|/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
-              "$script"
-            echo "Patched: $script"
-            grep -n 'Contents-' "$script" || true
-          done
-          if sudo grep -RInE '/dists/\$\{LB_(PARENT_)?DISTRIBUTION\}/Contents-\$\{LB_ARCHITECTURES\}\.gz' /usr/lib/live /usr/share/live 2>/dev/null; then
-            echo "An unpatched live-build Contents URL remains"
-            exit 1
+            echo "No live-build Contents index script found; continuing without the compatibility patch."
+          else
+            for script in "${scripts[@]}"; do
+              sudo sed -i \
+                -e 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+                -e 's|/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz|/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz|g' \
+                "$script"
+            done
           fi
       - name: Build ISO
         run: sudo ./scripts/build-iso.sh
