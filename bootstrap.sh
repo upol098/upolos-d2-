@@ -216,6 +216,15 @@ install -m 0644 /root/isolinux/vesamenu.c32 config/includes.chroot/root/isolinux
 echo "Verified Syslinux assets staged in both early and final chroot overlays."
 lb chroot
 
+# Binary-stage Syslinux installation runs its package maintainer scripts
+# against the completed target root. Re-stage the files at the absolute
+# target-root path immediately before lb binary, then verify both copies.
+install -d -m 0755 "$PWD/chroot/root/isolinux"
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin "$PWD/chroot/root/isolinux/isolinux.bin"
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 "$PWD/chroot/root/isolinux/vesamenu.c32"
+test -s "$PWD/chroot/root/isolinux/isolinux.bin"
+test -s "$PWD/chroot/root/isolinux/vesamenu.c32"
+echo "Verified Syslinux assets inside the completed chroot before binary stage."
 
 lb binary
 EOF
