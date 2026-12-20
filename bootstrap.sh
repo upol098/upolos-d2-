@@ -195,21 +195,49 @@ lb config
 lb bootstrap
 lb chroot
 
-# Debian's syslinux package post-install script copies from the BUILD HOST
-# absolute path /root/isolinux (not from the live-build chroot directory).
-# Stage the files immediately before lb binary, after lb chroot has finished.
+# Prepare the host-side source files. The syslinux package's maintainer
+# scripts execute inside live-build's chroot, so host /root is NOT enough.
 install -d -m 0755 /root/isolinux
 install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
 install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
 test -s /root/isolinux/isolinux.bin
 test -s /root/isolinux/vesamenu.c32
-echo "Verified host Syslinux assets:"
-ls -l /root/isolinux/isolinux.bin /root/isolinux/vesamenu.c32
 
-# Keep copies in the target filesystem too, for live-build stages that use it.
-install -d -m 0755 chroot/root/isolinux
-install -m 0644 /root/isolinux/isolinux.bin chroot/root/isolinux/isolinux.bin
-install -m 0644 /root/isolinux/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+# Patch live-build's syslinux stage so the assets are copied into the chroot
+# immediately before it installs syslinux (and runs the package postinst).
+mapfile -t syslinux_scripts < <(grep -RIl 'Begin installing syslinux' /usr/lib/live/build 2>/dev/null || true)
+if [ "${#syslinux_scripts[@]}" -ne 1 ]; then
+  echo "Expected exactly one live-build syslinux build script; found ${#syslinux_scripts[@]}."
+  printf '%s\\n' "${syslinux_scripts[@]}"
+  exit 1
+fi
+python3 - "${syslinux_scripts[0]}" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text()
+marker = "# UPOLOS_D2_STAGE_ISOLINUX"
+if marker not in source:
+    needle = "Install_package"
+    if source.count(needle) != 1:
+        raise SystemExit(f"Expected one Install_package call in {path}; found {source.count(needle)}")
+    injected = """# UPOLOS_D2_STAGE_ISOLINUX
+if [ "${LB_BUILD_WITH_CHROOT}" = "true" ]; then
+    mkdir -p chroot/root/isolinux
+    cp -f /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
+    cp -f /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+    test -s chroot/root/isolinux/isolinux.bin
+    test -s chroot/root/isolinux/vesamenu.c32
+fi
+
+"""
+    source = source.replace(needle, injected + needle, 1)
+    path.write_text(source)
+if marker not in path.read_text():
+    raise SystemExit("Failed to patch live-build syslinux stage")
+print(f"Patched {path} to stage Syslinux assets inside chroot before package installation.")
+PY
 
 lb binary
 EOF
