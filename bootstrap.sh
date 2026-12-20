@@ -203,7 +203,21 @@ install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isoli
 install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
 test -s config/bootloaders/isolinux/isolinux.bin
 test -s config/bootloaders/isolinux/vesamenu.c32
-echo "Verified real Syslinux assets in local bootloader template."
+
+# Debian live-build expects bootlogo even though only Ubuntu mode creates it.
+# Supply a valid empty newc cpio archive so its compatibility extraction step succeeds.
+python3 - <<'PY'
+from pathlib import Path
+
+name = b"TRAILER!!!\\0"
+fields = (0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, len(name), 0)
+header = b"070701" + b"".join(f"{value:08x}".encode("ascii") for value in fields)
+archive = header + name
+archive += b"\\0" * ((-len(archive)) % 4)
+Path("config/bootloaders/isolinux/bootlogo").write_bytes(archive)
+PY
+test -s config/bootloaders/isolinux/bootlogo
+echo "Verified Syslinux assets and Debian-compatible empty bootlogo archive."
 
 lb chroot
 lb binary
