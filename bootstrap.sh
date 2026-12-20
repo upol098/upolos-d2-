@@ -7,6 +7,13 @@ cat > auto/config <<'EOF'
 set -e
 lb config noauto --mode debian --distribution trixie --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --apt-recommends false --binary-images iso-hybrid --debian-installer false --memtest none --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
 EOF
+# Explicitly pin the live-config backend to systemd. If this file is absent,
+# live-build may generate a sysvinit package list and conflict with systemd-sysv.
+cat > config/package-lists/live.list.chroot <<'EOF'
+live-boot
+live-config
+live-config-systemd
+EOF
 cat > config/archives/upolos-security.list.chroot <<'EOF'
 deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
 EOF
