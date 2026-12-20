@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # upolos-d2 source tree generator — created by Upol
 set -Eeuo pipefail
-mkdir -p auto config/package-lists config/archives config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
+mkdir -p auto config/package-lists config/archives config/includes.chroot/root/isolinux config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
@@ -191,13 +191,13 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
-# live-build's syslinux binary stage copies these from /root/isolinux.
-# lb clean --purge removes that directory, so stage the files only after cleanup/config.
-install -d -m 0755 /root/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
+# live-build runs the syslinux binary stage inside the target chroot.
+# Stage BIOS boot files through includes.chroot so they exist at /root/isolinux there.
+install -d -m 0755 config/includes.chroot/root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
+test -s config/includes.chroot/root/isolinux/isolinux.bin
+test -s config/includes.chroot/root/isolinux/vesamenu.c32
 
 lb build
 EOF
