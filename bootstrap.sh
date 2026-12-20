@@ -192,42 +192,21 @@ lb clean --purge || true
 lb config
 
 # Create the Debian base filesystem before entering the chroot.
-# Without this stage, lb chroot has no chroot/etc or /usr/bin/env.
 lb bootstrap
 test -x chroot/usr/bin/env
 test -d chroot/etc
 
-# Stage Syslinux assets into live-build's early chroot overlay BEFORE
-# lb chroot installs packages. The package postinst expects /root/isolinux
-# inside the target chroot, not on the GitHub runner host.
-install -d -m 0755 /root/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
+# Use real local bootloader assets instead of the distro template's
+# broken relative symlinks. live-build checks this directory first.
+install -d -m 0755 config/bootloaders/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
+test -s config/bootloaders/isolinux/isolinux.bin
+test -s config/bootloaders/isolinux/vesamenu.c32
+echo "Verified real Syslinux assets in local bootloader template."
 
-install -d -m 0755 config/includes.chroot_before_packages/root/isolinux
-install -m 0644 /root/isolinux/isolinux.bin config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-install -m 0644 /root/isolinux/vesamenu.c32 config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
-install -d -m 0755 config/includes.chroot/root/isolinux
-install -m 0644 /root/isolinux/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
-install -m 0644 /root/isolinux/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
-
-echo "Verified Syslinux assets staged in both early and final chroot overlays."
 lb chroot
-
-# live-build copies the finished target into binary/chroot before
-# running binary-stage package maintainer scripts. Stage the files in that
-# exact root after the copy, rather than in ./chroot.
-lb binary_chroot
-install -d -m 0755 "$PWD/binary/chroot/root/isolinux"
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin "$PWD/binary/chroot/root/isolinux/isolinux.bin"
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 "$PWD/binary/chroot/root/isolinux/vesamenu.c32"
-test -s "$PWD/binary/chroot/root/isolinux/isolinux.bin"
-test -s "$PWD/binary/chroot/root/isolinux/vesamenu.c32"
-echo "Verified Syslinux assets in live-build binary chroot before syslinux installation."
 lb binary
-EOF
-# The tracked .github/workflows/build-iso.yml is the single source of truth.
+EOF# The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
 echo "Generated upolos-d2 source tree. Review README before building."
