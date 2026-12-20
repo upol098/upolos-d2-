@@ -17,7 +17,6 @@ live-config
 live-config-systemd
 systemd-sysv
 labwc
-wayland
 xwayland
 qt6-wayland
 qml6-module-qtquick
@@ -47,7 +46,7 @@ pipewire-pulse
 pavucontrol
 udisks2
 polkitd
-policykit-1-gnome
+lxqt-policykit
 upower
 gvfs
 gvfs-backends
