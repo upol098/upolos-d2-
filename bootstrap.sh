@@ -19,6 +19,7 @@ deb http://security.debian.org/debian-security trixie-security main contrib non-
 EOF
 cat > config/package-lists/upolos.list.chroot <<'EOF'
 ca-certificates
+syslinux-utils
 live-boot
 live-config
 live-config-systemd
