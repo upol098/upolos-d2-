@@ -191,22 +191,19 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
-# live-build's syslinux binary stage reads these files from /root/isolinux
-# in the build environment. Keep the chroot include as well, and stage host
-# copies explicitly because the binary stage runs outside the chroot.
-install -d -m 0755 /root/isolinux config/includes.chroot/root/isolinux config/includes.chroot_before_packages/root/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-# These must be present before binary-stage syslinux package installation:
-# its post-install script looks for /root/isolinux inside the target chroot.
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot_before_packages/root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
+# Build the chroot first. live-build installs the syslinux binary-stage
+# packages only during "lb binary", and their maintainer scripts need these
+# files inside the completed chroot at /root/isolinux.
+lb bootstrap
+lb chroot
+install -d -m 0755 chroot/root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+test -s chroot/root/isolinux/isolinux.bin
+test -s chroot/root/isolinux/vesamenu.c32
 
-lb build
+# Continue with the binary stage only after the required files exist in chroot.
+lb binary
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
