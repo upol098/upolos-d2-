@@ -191,6 +191,12 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
+# Create the Debian base filesystem before entering the chroot.
+# Without this stage, lb chroot has no chroot/etc or /usr/bin/env.
+lb bootstrap
+test -x chroot/usr/bin/env
+test -d chroot/etc
+
 # Stage Syslinux assets into live-build's early chroot overlay BEFORE
 # lb chroot installs packages. The package postinst expects /root/isolinux
 # inside the target chroot, not on the GitHub runner host.
