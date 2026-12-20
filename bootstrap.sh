@@ -221,6 +221,7 @@ echo "Verified Syslinux assets and Debian-compatible empty bootlogo archive."
 
 lb chroot
 lb binary
-EOF# The tracked .github/workflows/build-iso.yml is the single source of truth.
+EOF
+# The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
 echo "Generated upolos-d2 source tree. Review README before building."
