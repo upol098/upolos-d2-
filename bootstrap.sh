@@ -5,28 +5,37 @@ mkdir -p auto config/package-lists config/archives config/includes.chroot/etc/sk
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
-lb config noauto --mode debian --distribution bookworm --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --apt-recommends false --binary-images iso-hybrid --debian-installer false --memtest none --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
+lb config noauto --mode debian --distribution trixie --security false --architectures amd64 --archive-areas "main contrib non-free-firmware" --apt-recommends false --binary-images iso-hybrid --debian-installer false --memtest none --bootappend-live "boot=live components quiet splash" --iso-application "upolos-d2" --iso-volume "UPOLOS_D2" "${@}"
 EOF
 cat > config/archives/upolos-security.list.chroot <<'EOF'
-deb http://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
+deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
 EOF
 cat > config/package-lists/upolos.list.chroot <<'EOF'
 ca-certificates
 live-boot
 live-config
 live-config-systemd
-xorg
-openbox
-obconf
-tint2
-rofi
-picom
-conky-all
-feh
-nitrogen
-xfce4-terminal
-thunar
-gvfs
+systemd-sysv
+labwc
+wayland
+xwayland
+qt6-wayland
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-effects
+python3
+python3-pyside6.qtcore
+python3-pyside6.qtgui
+python3-pyside6.qtqml
+python3-pyside6.qtquick
+python3-psutil
+xdg-utils
+desktop-file-utils
+fonts-inter
+fonts-dejavu
+fonts-noto-core
+fonts-noto-color-emoji
 network-manager
 network-manager-gnome
 wpasupplicant
@@ -34,18 +43,26 @@ bluez
 blueman
 pipewire
 wireplumber
+pipewire-pulse
 pavucontrol
-firefox-esr
-fonts-dejavu
-fonts-noto-core
-fonts-noto-color-emoji
-arc-theme
-papirus-icon-theme
-python3
-python3-gi
-gir1.2-gtk-3.0
-policykit-1
-sudo
+udisks2
+polkitd
+policykit-1-gnome
+upower
+gvfs
+gvfs-backends
+chromium
+thunar
+mousepad
+xfce4-terminal
+gthumb
+mpv
+ffmpeg
+evince
+file-roller
+gnome-calculator
+gnome-system-monitor
+flameshot
 EOF
 cat > config/includes.chroot/etc/skel/.config/openbox/autostart <<'EOF'
 nitrogen --restore &
