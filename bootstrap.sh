@@ -209,11 +209,11 @@ test -s config/bootloaders/isolinux/vesamenu.c32
 python3 - <<'PY'
 from pathlib import Path
 
-name = b"TRAILER!!!\\0"
+name = b"TRAILER!!!\0"
 fields = (0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, len(name), 0)
 header = b"070701" + b"".join(f"{value:08x}".encode("ascii") for value in fields)
 archive = header + name
-archive += b"\\0" * ((-len(archive)) % 4)
+archive += b"\0" * ((-len(archive)) % 4)
 Path("config/bootloaders/isolinux/bootlogo").write_bytes(archive)
 PY
 test -s config/bootloaders/isolinux/bootlogo
