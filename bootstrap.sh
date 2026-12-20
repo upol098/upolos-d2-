@@ -191,19 +191,25 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
-# Build the chroot first. live-build installs the syslinux binary-stage
-# packages only during "lb binary", and their maintainer scripts need these
-# files inside the completed chroot at /root/isolinux.
+# Complete the chroot stage first.
 lb bootstrap
 lb chroot
-# live-build runs the syslinux package maintainer scripts in the chroot.
-# Those scripts expect the boot files at /root/isolinux inside that chroot.
+
+# Debian's syslinux package post-install script copies from the BUILD HOST
+# absolute path /root/isolinux (not from the live-build chroot directory).
+# Stage the files immediately before lb binary, after lb chroot has finished.
+install -d -m 0755 /root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+test -s /root/isolinux/isolinux.bin
+test -s /root/isolinux/vesamenu.c32
+echo "Verified host Syslinux assets:"
+ls -l /root/isolinux/isolinux.bin /root/isolinux/vesamenu.c32
+
+# Keep copies in the target filesystem too, for live-build stages that use it.
 install -d -m 0755 chroot/root/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
-test -s chroot/root/isolinux/isolinux.bin
-test -s chroot/root/isolinux/vesamenu.c32
-ls -l chroot/root/isolinux/isolinux.bin chroot/root/isolinux/vesamenu.c32
+install -m 0644 /root/isolinux/isolinux.bin chroot/root/isolinux/isolinux.bin
+install -m 0644 /root/isolinux/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
 
 lb binary
 EOF
