@@ -196,16 +196,15 @@ lb config
 # files inside the completed chroot at /root/isolinux.
 lb bootstrap
 lb chroot
-# The syslinux package maintainer script runs on the build host and
-# reads these absolute host paths, not paths inside the live-build chroot.
-install -d -m 0755 /root/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-test -s /root/isolinux/isolinux.bin
-test -s /root/isolinux/vesamenu.c32
-ls -l /root/isolinux/isolinux.bin /root/isolinux/vesamenu.c32
+# live-build runs the syslinux package maintainer scripts in the chroot.
+# Those scripts expect the boot files at /root/isolinux inside that chroot.
+install -d -m 0755 chroot/root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+test -s chroot/root/isolinux/isolinux.bin
+test -s chroot/root/isolinux/vesamenu.c32
+ls -l chroot/root/isolinux/isolinux.bin chroot/root/isolinux/vesamenu.c32
 
-# Continue with the binary stage only after host-side files are verified.
 lb binary
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
