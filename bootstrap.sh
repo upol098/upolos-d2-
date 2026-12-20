@@ -223,13 +223,12 @@ if marker not in source:
     if source.count(needle) != 1:
         raise SystemExit(f"Expected one Install_package call in {path}; found {source.count(needle)}")
     injected = """# UPOLOS_D2_STAGE_ISOLINUX
-if [ "${LB_BUILD_WITH_CHROOT}" = "true" ]; then
-    mkdir -p chroot/root/isolinux
-    cp -f /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
-    cp -f /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
-    test -s chroot/root/isolinux/isolinux.bin
-    test -s chroot/root/isolinux/vesamenu.c32
-fi
+mkdir -p chroot/root/isolinux
+cp -f /root/isolinux/isolinux.bin chroot/root/isolinux/isolinux.bin
+cp -f /root/isolinux/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+test -s chroot/root/isolinux/isolinux.bin
+test -s chroot/root/isolinux/vesamenu.c32
+echo "Verified Syslinux assets staged in chroot immediately before package installation."
 
 """
     source = source.replace(needle, injected + needle, 1)
