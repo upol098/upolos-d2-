@@ -191,52 +191,25 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
-# Complete the chroot stage first.
-lb bootstrap
-lb chroot
-
-# Prepare the host-side source files. The syslinux package's maintainer
-# scripts execute inside live-build's chroot, so host /root is NOT enough.
+# Stage Syslinux assets into live-build's early chroot overlay BEFORE
+# lb chroot installs packages. The package postinst expects /root/isolinux
+# inside the target chroot, not on the GitHub runner host.
 install -d -m 0755 /root/isolinux
 install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
 install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
 test -s /root/isolinux/isolinux.bin
 test -s /root/isolinux/vesamenu.c32
 
-# Patch live-build's syslinux stage so the assets are copied into the chroot
-# immediately before it installs syslinux (and runs the package postinst).
-mapfile -t syslinux_scripts < <(grep -RIl 'Begin installing syslinux' /usr/lib/live/build 2>/dev/null || true)
-if [ "${#syslinux_scripts[@]}" -ne 1 ]; then
-  echo "Expected exactly one live-build syslinux build script; found ${#syslinux_scripts[@]}."
-  printf '%s\\n' "${syslinux_scripts[@]}"
-  exit 1
-fi
-python3 - "${syslinux_scripts[0]}" <<'PY'
-from pathlib import Path
-import sys
+install -d -m 0755 config/includes.chroot_before_packages/root/isolinux
+install -m 0644 /root/isolinux/isolinux.bin config/includes.chroot_before_packages/root/isolinux/isolinux.bin
+install -m 0644 /root/isolinux/vesamenu.c32 config/includes.chroot_before_packages/root/isolinux/vesamenu.c32
+install -d -m 0755 config/includes.chroot/root/isolinux
+install -m 0644 /root/isolinux/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
+install -m 0644 /root/isolinux/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
 
-path = Path(sys.argv[1])
-source = path.read_text()
-marker = "# UPOLOS_D2_STAGE_ISOLINUX"
-if marker not in source:
-    needle = "Install_package"
-    if source.count(needle) != 1:
-        raise SystemExit(f"Expected one Install_package call in {path}; found {source.count(needle)}")
-    injected = """# UPOLOS_D2_STAGE_ISOLINUX
-mkdir -p chroot/root/isolinux
-cp -f /root/isolinux/isolinux.bin chroot/root/isolinux/isolinux.bin
-cp -f /root/isolinux/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
-test -s chroot/root/isolinux/isolinux.bin
-test -s chroot/root/isolinux/vesamenu.c32
-echo "Verified Syslinux assets staged in chroot immediately before package installation."
+echo "Verified Syslinux assets staged in both early and final chroot overlays."
+lb chroot
 
-"""
-    source = source.replace(needle, injected + needle, 1)
-    path.write_text(source)
-if marker not in path.read_text():
-    raise SystemExit("Failed to patch live-build syslinux stage")
-print(f"Patched {path} to stage Syslinux assets inside chroot before package installation.")
-PY
 
 lb binary
 EOF
