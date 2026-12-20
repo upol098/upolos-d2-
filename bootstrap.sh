@@ -191,13 +191,16 @@ chmod +x auto/config
 lb clean --purge || true
 lb config
 
-# live-build runs the syslinux binary stage inside the target chroot.
-# Stage BIOS boot files through includes.chroot so they exist at /root/isolinux there.
-install -d -m 0755 config/includes.chroot/root/isolinux
+# live-build's syslinux binary stage reads these files from /root/isolinux
+# in the build environment. Keep the chroot include as well, and stage host
+# copies explicitly because the binary stage runs outside the chroot.
+install -d -m 0755 /root/isolinux config/includes.chroot/root/isolinux
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
 install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
 install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
-test -s config/includes.chroot/root/isolinux/isolinux.bin
-test -s config/includes.chroot/root/isolinux/vesamenu.c32
+test -s /root/isolinux/isolinux.bin
+test -s /root/isolinux/vesamenu.c32
 
 lb build
 EOF
