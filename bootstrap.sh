@@ -201,8 +201,20 @@ test -d chroot/etc
 # broken relative symlinks. live-build checks this directory first.
 install -d -m 0755 config/bootloaders/isolinux
 install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
-install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
+
+# ISOLINUX requires ldlinux.c32 at boot. vesamenu.c32 also needs its
+# matching COM32 libraries. Copy the complete minimum module set from the
+# same Syslinux package version as the bootloader.
+for module in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
+  source="/usr/lib/syslinux/modules/bios/$module"
+  test -s "$source" || { echo "Missing required Syslinux BIOS module: $source"; exit 1; }
+  install -m 0644 "$source" "config/bootloaders/isolinux/$module"
+done
+
 test -s config/bootloaders/isolinux/isolinux.bin
+test -s config/bootloaders/isolinux/ldlinux.c32
+test -s config/bootloaders/isolinux/libcom32.c32
+test -s config/bootloaders/isolinux/libutil.c32
 test -s config/bootloaders/isolinux/vesamenu.c32
 
 # Debian live-build expects bootlogo even though only Ubuntu mode creates it.
