@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # upolos-d2 source tree generator — created by Upol
 set -Eeuo pipefail
-mkdir -p auto config/package-lists config/archives config/bootloaders/isolinux config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
+mkdir -p auto config/package-lists config/archives config/bootloaders/isolinux config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d config/hooks/normal config/includes.chroot/etc/sddm.conf.d .github/workflows scripts
 
 # Debian Trixie's librsvg2-bin provides rsvg-convert; live-build's Syslinux
 # stage still invokes the legacy "rsvg" command name.
@@ -58,6 +58,7 @@ live-boot
 live-config
 live-config-systemd
 systemd-sysv
+sddm
 labwc
 xwayland
 qt6-wayland
@@ -205,11 +206,29 @@ c.connect("changed",lambda x:d.set_text(profiles[x.get_active_text()]))
 def confirm(_):
  p=c.get_active_text()
  q=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Lock "+p+" edition?")
- if q.run()==Gtk.ResponseType.OK: subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=False); w.destroy()
+ if q.run()==Gtk.ResponseType.OK: subprocess.run(["sudo","/usr/local/sbin/upolos-lock-profile",p],check=False); w.destroy()
  q.destroy()
 btn=Gtk.Button(label="Confirm edition"); btn.connect("clicked",confirm); b.pack_end(btn,False,False,0)
 w.connect("destroy",Gtk.main_quit); w.show_all(); Gtk.main()
 EOF
+cat > config/includes.chroot/etc/sddm.conf.d/upolos.conf <<'EOF'
+[Autologin]
+User=user
+Session=labwc
+Relogin=false
+EOF
+cat > config/hooks/normal/0100-upolos-live-user.hook.chroot <<'EOF'
+#!/bin/sh
+set -eu
+if ! id user >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev user
+fi
+# SDDM performs local automatic login; no interactive password is required.
+passwd --delete user
+install -d -o user -g user /home/user
+chown -R user:user /home/user
+EOF
+chmod 0755 config/hooks/normal/0100-upolos-live-user.hook.chroot
 cat > config/includes.chroot/etc/xdg/autostart/upolos-firstboot.desktop <<'EOF'
 [Desktop Entry]
 Type=Application
