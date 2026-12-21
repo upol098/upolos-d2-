@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Upolos desktop shell entry point.
+
+This is an experimental Qt 6/QML shell prototype, not a full desktop session manager.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class SystemBridge(QObject):
+    wifiNetworksChanged = Signal()
+    statusChanged = Signal()
+    messageChanged = Signal(str)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._networks: list[dict[str, str]] = []
+        self._status = "Network status unavailable"
+        self._message = ""
+        self.refreshStatus()
+
+    @Property(str, notify=statusChanged)
+    def networkStatus(self) -> str:
+        return self._status
+
+    @Property(str, notify=messageChanged)
+    def message(self) -> str:
+        return self._message
+
+    @Property("QVariantList", notify=wifiNetworksChanged)
+    def wifiNetworks(self) -> list[dict[str, str]]:
+        return self._networks
+
+    def _run(self, args: list[str], timeout_ms: int = 5000) -> tuple[int, str, str]:
+        process = QProcess(self)
+        process.start(args[0], args[1:])
+        if not process.waitForStarted(1500):
+            return 127, "", process.errorString()
+        if not process.waitForFinished(timeout_ms):
+            process.kill()
+            process.waitForFinished(1000)
+            return 124, "", "Command timed out"
+        return (
+            process.exitCode(),
+            bytes(process.readAllStandardOutput()).decode(errors="replace").strip(),
+            bytes(process.readAllStandardError()).decode(errors="replace").strip(),
+        )
+
+    @Slot()
+    def refreshStatus(self) -> None:
+        code, out, err = self._run(["nmcli", "-t", "-f", "STATE,CONNECTIVITY", "general"])
+        self._status = out.replace(":", " • ") if code == 0 and out else (err or "NetworkManager unavailable")
+        self.statusChanged.emit()
+
+    @Slot()
+    def scanWifi(self) -> None:
+        code, _, err = self._run(["nmcli", "radio", "wifi", "on"])
+        if code != 0:
+            self._message = err or "Could not enable Wi-Fi"
+            self.messageChanged.emit(self._message)
+            return
+        code, out, err = self._run([
+            "nmcli", "--terse", "--escape", "yes", "--fields", "SSID,SECURITY,SIGNAL,IN-USE",
+            "device", "wifi", "list", "--rescan", "yes"
+        ])
+        if code != 0:
+            self._message = err or "Wi-Fi scan failed"
+            self.messageChanged.emit(self._message)
+            return
+        networks = []
+        for line in out.splitlines():
+            fields = line.split(":")
+            if len(fields) >= 4:
+                ssid = fields[0].replace(r"\:", ":").replace(r"\\", "\\")
+                if ssid:
+                    networks.append({
+                        "ssid": ssid,
+                        "security": fields[1] or "Open",
+                        "signal": fields[2] or "0",
+                        "active": fields[3] == "*",
+                    })
+        self._networks = networks
+        self.wifiNetworksChanged.emit()
+        self._message = f"Found {len(networks)} network(s)"
+        self.messageChanged.emit(self._message)
+
+    @Slot(str, str)
+    def connectWifi(self, ssid: str, password: str) -> None:
+        if not ssid.strip():
+            self._message = "Choose a Wi-Fi network first"
+        else:
+            args = ["nmcli", "device", "wifi", "connect", ssid]
+            if password:
+                args += ["password", password]
+            code, out, err = self._run(args, 30000)
+            self._message = out if code == 0 else (err or "Wi-Fi connection failed")
+            self.refreshStatus()
+        self.messageChanged.emit(self._message)
+
+    @Slot(str)
+    def launchApp(self, app_id: str) -> None:
+        allowed = {
+            "browser": ["chromium", "--user-data-dir=" + str(Path.home() / ".config/upolos/ubrowser")],
+            "files": ["xdg-open", str(Path.home())],
+            "terminal": ["x-terminal-emulator"],
+            "settings": ["upolos-settings"],
+        }
+        command = allowed.get(app_id)
+        if not command:
+            self._message = "Application is not configured"
+            self.messageChanged.emit(self._message)
+            return
+        if not QProcess.startDetached(command[0], command[1:]):
+            self._message = f"Could not start {app_id}; check that it is installed"
+            self.messageChanged.emit(self._message)
+
+
+def main() -> int:
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("upolos-d2")
+    app.setOrganizationName("Upol")
+    engine = QQmlApplicationEngine()
+    bridge = SystemBridge()
+    engine.rootContext().setContextProperty("systemBridge", bridge)
+    qml = ROOT / "desktop" / "shell" / "Main.qml"
+    engine.load(QUrl.fromLocalFile(str(qml)))
+    if not engine.rootObjects():
+        return 1
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
