@@ -3,6 +3,15 @@
 set -Eeuo pipefail
 mkdir -p auto config/package-lists config/archives config/bootloaders/isolinux config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
 
+# Debian Trixie's librsvg2-bin provides rsvg-convert; live-build's Syslinux
+# stage still invokes the legacy "rsvg" command name.
+mkdir -p config/includes.chroot/usr/bin
+cat > config/includes.chroot/usr/bin/rsvg <<'RSVG'
+#!/bin/sh
+exec /usr/bin/rsvg-convert "$@"
+RSVG
+chmod 0755 config/includes.chroot/usr/bin/rsvg
+
 # ISOLINUX needs an explicit configuration file at /isolinux/isolinux.cfg.
 # Without it, the bootloader drops to the "boot:" prompt with
 # "No configuration file found".
