@@ -228,6 +228,14 @@ test -d /usr/share/live/build/bootloaders || { echo "Missing live-build bootload
 install -d -m 0755 config/bootloaders
 cp -a /usr/share/live/build/bootloaders/. config/bootloaders/
 
+# Ubuntu ships the ISOLINUX boot sector and BIOS COM32 modules separately
+# from live-build's templates; install those package-owned files explicitly.
+install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+install -D -m 0644 /usr/lib/syslinux/modules/bios/ldlinux.c32 config/bootloaders/isolinux/ldlinux.c32
+install -D -m 0644 /usr/lib/syslinux/modules/bios/libcom32.c32 config/bootloaders/syslinux_common/libcom32.c32
+install -D -m 0644 /usr/lib/syslinux/modules/bios/libutil.c32 config/bootloaders/syslinux_common/libutil.c32
+install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/syslinux_common/vesamenu.c32
+
 # Keep the distribution's matching ISOLINUX and Syslinux COM32 modules,
 # but use a simple, explicit live entry for UPOLOS D2.
 test -s config/bootloaders/isolinux/isolinux.bin
