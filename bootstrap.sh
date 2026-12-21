@@ -7,7 +7,12 @@ mkdir -p auto config/package-lists config/archives config/bootloaders/isolinux c
 # stage still invokes the legacy "rsvg" command name.
 mkdir -p config/includes.chroot/usr/bin
 cat > config/includes.chroot/usr/bin/rsvg <<'RSVG'
-#!/bin/sh
+#!/bin/bash
+# Compatibility with live-build's legacy: rsvg [options] input.svg output.png
+if (( $# >= 2 )); then
+    output="${!#}"
+    set -- "${@:1:$(($# - 1))}" -o "$output"
+fi
 exec /usr/bin/rsvg-convert "$@"
 RSVG
 chmod 0755 config/includes.chroot/usr/bin/rsvg
