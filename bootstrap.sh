@@ -21,10 +21,14 @@ chmod 0755 config/includes.chroot/usr/bin/rsvg
 # Without it, the bootloader drops to the "boot:" prompt with
 # "No configuration file found".
 cat > config/bootloaders/isolinux/isolinux.cfg <<'EOF'
+UI vesamenu.c32
 DEFAULT live
 PROMPT 0
-TIMEOUT 50
+TIMEOUT 100
 ONTIMEOUT live
+NOESCAPE 1
+MENU TITLE UPOLOS / D2
+MENU CLEAR
 
 LABEL live
   MENU LABEL UPOLOS D2 - Live
@@ -294,10 +298,14 @@ test -s config/bootloaders/syslinux_common/libcom32.c32
 test -s config/bootloaders/syslinux_common/libutil.c32
 test -s config/bootloaders/syslinux_common/vesamenu.c32
 cat > config/bootloaders/isolinux/isolinux.cfg <<'ISOCFG'
+UI vesamenu.c32
 DEFAULT live
 PROMPT 0
-TIMEOUT 50
+TIMEOUT 100
 ONTIMEOUT live
+NOESCAPE 1
+MENU TITLE UPOLOS / D2
+MENU CLEAR
 
 LABEL live
   MENU LABEL UPOLOS D2 - Live
