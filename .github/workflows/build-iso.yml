@@ -1,4 +1,4 @@
-# Trigger a fresh ISO build
+# Trigger a fresh ISO build (manual dispatch and push)
 name: Build and download upolos-d2 ISO
 
 on:
