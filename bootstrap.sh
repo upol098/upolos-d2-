@@ -2,6 +2,26 @@
 # upolos-d2 source tree generator — created by Upol
 set -Eeuo pipefail
 mkdir -p auto config/package-lists config/archives config/bootloaders/isolinux config/includes.chroot/etc/skel/.config/{openbox,picom,conky,tint2,rofi} config/includes.chroot/usr/local/bin config/includes.chroot/usr/local/sbin config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/share/backgrounds config/includes.chroot/etc/sudoers.d .github/workflows scripts
+
+# ISOLINUX needs an explicit configuration file at /isolinux/isolinux.cfg.
+# Without it, the bootloader drops to the "boot:" prompt with
+# "No configuration file found".
+cat > config/bootloaders/isolinux/isolinux.cfg <<'EOF'
+DEFAULT live
+PROMPT 0
+TIMEOUT 50
+ONTIMEOUT live
+
+LABEL live
+  MENU LABEL UPOLOS D2 - Live
+  KERNEL /live/vmlinuz
+  APPEND initrd=/live/initrd.img boot=live components quiet splash username=user hostname=upolos-d2
+
+LABEL live-safe
+  MENU LABEL UPOLOS D2 - Live (safe graphics)
+  KERNEL /live/vmlinuz
+  APPEND initrd=/live/initrd.img boot=live components nomodeset username=user hostname=upolos-d2
+EOF
 cat > auto/config <<'EOF'
 #!/bin/sh
 set -e
