@@ -228,7 +228,9 @@ if ! id user >/dev/null 2>&1; then
   useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev user
 fi
 # SDDM performs local automatic login; no interactive password is required.
-passwd --delete user
+# Debian live-config's console autologin/PAM stack may reject an empty password.
+# Give the disposable live-session account the standard live password.
+printf '%s\\n' 'user:live' | chpasswd
 install -d -o user -g user /home/user
 chown -R user:user /home/user
 EOF
