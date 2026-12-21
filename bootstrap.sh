@@ -260,6 +260,13 @@ for module in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
   install -D -m 0644 "/usr/lib/syslinux/modules/bios/$module" "config/bootloaders/isolinux/$module"
 done
 
+# Debian-mode live-build still unconditionally unpacks and repacks this
+# legacy gfxboot archive, but only Ubuntu mode creates it automatically.
+# Supply a valid empty newc archive; our own isolinux.cfg does not use gfxboot.
+command -v cpio >/dev/null || { echo "Missing cpio utility"; exit 1; }
+(cd config/bootloaders/isolinux && printf '' | cpio -o -H newc > bootlogo)
+test -s config/bootloaders/isolinux/bootlogo
+
 # Keep the distribution's matching ISOLINUX and Syslinux COM32 modules,
 # but use a simple, explicit live entry for UPOLOS D2.
 test -s config/bootloaders/isolinux/isolinux.bin

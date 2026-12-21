@@ -48,7 +48,7 @@ jobs:
       - name: Install ISO build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common syslinux-utils gnupg wget
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common syslinux-utils gnupg wget cpio
           # Ubuntu 22.04 carries an obsolete Debian keyring. Bootstrap the
           # current Trixie archive keyring, then let debootstrap verify all
           # Debian Release signatures normally.
