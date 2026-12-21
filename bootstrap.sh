@@ -223,16 +223,9 @@ Relogin=false
 EOF
 cat > config/hooks/normal/0100-upolos-live-user.hook.chroot <<'EOF'
 #!/bin/sh
-set -eu
-if ! id user >/dev/null 2>&1; then
-  useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev user
-fi
-# SDDM performs local automatic login; no interactive password is required.
-# Debian live-config's console autologin/PAM stack may reject an empty password.
-# Give the disposable live-session account the standard live password.
-printf '%s\n' 'user:live' | chpasswd
-install -d -o user -g user /home/user
-chown -R user:user /home/user
+# The live user must be created by live-config at boot, not during image build.
+# Pre-creating it here prevents live-config from initializing its credentials.
+exit 0
 EOF
 chmod 0755 config/hooks/normal/0100-upolos-live-user.hook.chroot
 cat > config/includes.chroot/etc/xdg/autostart/upolos-firstboot.desktop <<'EOF'
