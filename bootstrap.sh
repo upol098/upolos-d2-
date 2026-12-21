@@ -56,6 +56,10 @@ python3-pyside6.qtcore
 python3-pyside6.qtgui
 python3-pyside6.qtqml
 python3-pyside6.qtquick
+python3-pyside6.qtwidgets
+python3-gi
+gir1.2-gtk-3.0
+pkexec
 python3-psutil
 xdg-utils
 desktop-file-utils

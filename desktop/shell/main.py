@@ -120,11 +120,7 @@ class SystemBridge(QObject):
             self._message = "Application is not configured"
             self.messageChanged.emit(self._message)
             return
-        process = QProcess(self)
-        process.setProgram(command[0])
-        process.setArguments(command[1:])
-        process.startDetached()
-        if not process.waitForStarted(1000):
+        if not QProcess.startDetached(command[0], command[1:]):
             self._message = f"Could not start {app_id}; check that it is installed"
             self.messageChanged.emit(self._message)
 
