@@ -236,6 +236,16 @@ install -D -m 0644 /usr/lib/syslinux/modules/bios/libcom32.c32 config/bootloader
 install -D -m 0644 /usr/lib/syslinux/modules/bios/libutil.c32 config/bootloaders/syslinux_common/libutil.c32
 install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/syslinux_common/vesamenu.c32
 
+# live-build's ISOLINUX template uses links that resolve through /root/isolinux.
+# Replace those links with real files so the binary stage can copy them reliably.
+for module in isolinux.bin ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
+  rm -f "config/bootloaders/isolinux/$module"
+done
+install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+for module in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
+  install -D -m 0644 "/usr/lib/syslinux/modules/bios/$module" "config/bootloaders/isolinux/$module"
+done
+
 # Keep the distribution's matching ISOLINUX and Syslinux COM32 modules,
 # but use a simple, explicit live entry for UPOLOS D2.
 test -s config/bootloaders/isolinux/isolinux.bin
