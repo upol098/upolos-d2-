@@ -217,43 +217,54 @@ lb bootstrap
 test -x chroot/usr/bin/env
 test -d chroot/etc
 
-# Use real local bootloader assets instead of the distro template's
-# broken relative symlinks. live-build checks this directory first.
-install -d -m 0755 config/bootloaders/isolinux
-install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+# Use the complete Debian live-build bootloader template tree.
+# A partial config/bootloaders directory is treated as a full replacement
+# theme, which can omit required ISOLINUX files and leave the boot: prompt.
+test -d /usr/share/live/build/bootloaders || { echo "Missing live-build bootloader templates"; exit 1; }
+install -d -m 0755 config/bootloaders
+cp -a /usr/share/live/build/bootloaders/. config/bootloaders/
 
-# ISOLINUX requires ldlinux.c32 at boot. vesamenu.c32 also needs its
-# matching COM32 libraries. Copy the complete minimum module set from the
-# same Syslinux package version as the bootloader.
-for module in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
-  source="/usr/lib/syslinux/modules/bios/$module"
-  test -s "$source" || { echo "Missing required Syslinux BIOS module: $source"; exit 1; }
-  install -m 0644 "$source" "config/bootloaders/isolinux/$module"
-done
-
+# Keep the distribution's matching ISOLINUX and Syslinux COM32 modules,
+# but use a simple, explicit live entry for UPOLOS D2.
 test -s config/bootloaders/isolinux/isolinux.bin
 test -s config/bootloaders/isolinux/ldlinux.c32
-test -s config/bootloaders/isolinux/libcom32.c32
-test -s config/bootloaders/isolinux/libutil.c32
-test -s config/bootloaders/isolinux/vesamenu.c32
+test -s config/bootloaders/syslinux_common/libcom32.c32
+test -s config/bootloaders/syslinux_common/libutil.c32
+test -s config/bootloaders/syslinux_common/vesamenu.c32
+cat > config/bootloaders/isolinux/isolinux.cfg <<'ISOCFG'
+DEFAULT live
+PROMPT 0
+TIMEOUT 50
+ONTIMEOUT live
 
-# Debian live-build expects bootlogo even though only Ubuntu mode creates it.
-# Supply a valid empty newc cpio archive so its compatibility extraction step succeeds.
-python3 - <<'PY'
-from pathlib import Path
+LABEL live
+  MENU LABEL UPOLOS D2 - Live
+  KERNEL /live/vmlinuz
+  APPEND initrd=/live/initrd.img boot=live components quiet splash username=user hostname=upolos-d2
 
-name = b"TRAILER!!!\0"
-fields = (0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, len(name), 0)
-header = b"070701" + b"".join(f"{value:08x}".encode("ascii") for value in fields)
-archive = header + name
-archive += b"\0" * ((-len(archive)) % 4)
-Path("config/bootloaders/isolinux/bootlogo").write_bytes(archive)
-PY
-test -s config/bootloaders/isolinux/bootlogo
-echo "Verified Syslinux assets and Debian-compatible empty bootlogo archive."
+LABEL live-safe
+  MENU LABEL UPOLOS D2 - Live (safe graphics)
+  KERNEL /live/vmlinuz
+  APPEND initrd=/live/initrd.img boot=live components nomodeset username=user hostname=upolos-d2
+ISOCFG
+echo "Verified complete Debian bootloader templates and UPOLOS ISOLINUX configuration."
+
 
 lb chroot
 lb binary
+
+# Fail the build if the generated ISO does not contain its BIOS boot config,
+# Syslinux modules, and live kernel/initrd payload.
+test -s binary/isolinux/isolinux.cfg
+for required in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do
+  test -s "binary/isolinux/$required" || { echo "ISO missing boot module: $required"; exit 1; }
+done
+test -s binary/live/vmlinuz
+test -s binary/live/initrd.img
+ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+test -n "$ISO"
+xorriso -indev "$ISO" -ls /isolinux | grep -Fq isolinux.cfg
+echo "ISO boot files verified: $ISO"
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
