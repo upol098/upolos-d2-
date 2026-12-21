@@ -74,7 +74,7 @@ jobs:
             done
           fi
       - name: Build ISO
-        run: sudo bash ./scripts/build-iso.sh
+        run: sudo bash -x ./scripts/build-iso.sh
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
