@@ -9,14 +9,17 @@ on:
 permissions:
   contents: read
 
+# Never cancel a long-running ISO build when another commit is pushed.
+# Keep builds queued so each requested ISO can finish.
 concurrency:
   group: upolos-d2-iso-${{ github.ref }}
-  cancel-in-progress: true
+  queue: max
 
 jobs:
   source-check:
     name: Validate source
     runs-on: ubuntu-22.04
+    timeout-minutes: 15
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -38,7 +41,7 @@ jobs:
     name: Build bootable ISO
     needs: source-check
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
