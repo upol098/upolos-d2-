@@ -211,7 +211,14 @@ c.connect("changed",lambda x:d.set_text(profiles[x.get_active_text()]))
 def confirm(_):
  p=c.get_active_text()
  q=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Lock "+p+" edition?")
- if q.run()==Gtk.ResponseType.OK: subprocess.run(["sudo","/usr/local/sbin/upolos-lock-profile",p],check=False); w.destroy()
+ if q.run()==Gtk.ResponseType.OK:
+  try:
+   subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=True,capture_output=True,text=True,timeout=30)
+   w.destroy()
+  except Exception as e:
+   err=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Edition lock failed")
+   err.format_secondary_text(str(e))
+   err.run(); err.destroy()
  q.destroy()
 btn=Gtk.Button(label="Confirm edition"); btn.connect("clicked",confirm); b.pack_end(btn,False,False,0)
 w.connect("destroy",Gtk.main_quit); w.show_all(); Gtk.main()
