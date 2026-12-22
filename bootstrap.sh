@@ -191,6 +191,20 @@ install -d -m 0755 /etc/upolos-d2
 printf '%s\n' "$p" > /etc/upolos-d2/profile
 chmod 0444 /etc/upolos-d2/profile
 EOF
+# Allow the live user to run only the validated profile-lock helper without
+# an interactive root-password prompt. This does not grant general root access.
+mkdir -p config/includes.chroot/etc/polkit-1/rules.d
+cat > config/includes.chroot/etc/polkit-1/rules.d/00-upolos-profile-lock.rules <<'POLKIT'
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        subject.user === "user" &&
+        action.lookup("program") === "/usr/local/sbin/upolos-lock-profile") {
+        return polkit.Result.YES;
+    }
+});
+POLKIT
+chmod 0644 config/includes.chroot/etc/polkit-1/rules.d/00-upolos-profile-lock.rules
+
 cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
 #!/usr/bin/env python3
 import os, subprocess, gi
