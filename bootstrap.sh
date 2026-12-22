@@ -236,9 +236,6 @@ Name=upolos-d2 First Boot Setup
 Exec=/usr/local/bin/upolos-profile
 X-GNOME-Autostart-enabled=true
 EOF
-cat > config/includes.chroot/etc/sudoers.d/upolos-profile <<'EOF'
-%sudo ALL=(root) NOPASSWD: /usr/local/sbin/upolos-lock-profile Nebula, /usr/local/sbin/upolos-lock-profile Pulse, /usr/local/sbin/upolos-lock-profile Stealth, /usr/local/sbin/upolos-lock-profile Nova
-EOF
 cat > scripts/build-iso.sh <<'EOF'
 #!/usr/bin/env bash
 set -Eeuo pipefail
