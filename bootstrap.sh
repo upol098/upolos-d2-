@@ -51,6 +51,7 @@ cat > config/package-lists/live.list.chroot <<'EOF'
 live-boot
 live-config
 live-config-systemd
+user-setup
 EOF
 cat > config/archives/upolos-security.list.chroot <<'EOF'
 deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
