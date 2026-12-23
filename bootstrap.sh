@@ -234,7 +234,17 @@ def confirm(_):
  if q.run()==Gtk.ResponseType.OK:
   try:
    subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=True,capture_output=True,text=True,timeout=30)
-   subprocess.Popen(["/usr/bin/python3","/usr/lib/upolos-d2/shell/main.py","--edition="+p.lower()],start_new_session=True)
+   log_dir=Path.home()/".local/state/upolos"
+   log_dir.mkdir(parents=True,exist_ok=True)
+   log_path=log_dir/"desktop-shell.log"
+   env=os.environ.copy()
+   env.setdefault("QT_QUICK_BACKEND","software")
+   with log_path.open("w") as log:
+    proc=subprocess.Popen(["/usr/bin/python3","/usr/lib/upolos-d2/shell/main.py","--edition="+p.lower()],stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)
+   time.sleep(2)
+   if proc.poll() is not None:
+    details=log_path.read_text(errors="replace")[-2500:]
+    raise RuntimeError("Desktop Shell could not start. Log: "+str(log_path)+"\n"+details)
    w.destroy()
   except Exception as e:
    err=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Edition lock failed")
