@@ -85,6 +85,8 @@ xdg-utils
 desktop-file-utils
 fonts-inter
 fonts-dejavu
+locales
+lxqt-config
 fonts-noto-core
 fonts-noto-color-emoji
 network-manager
@@ -94,6 +96,8 @@ bluez
 blueman
 pipewire
 wireplumber
+libspa-0.2-bluetooth
+pipewire-audio
 pipewire-pulse
 pavucontrol
 udisks2
@@ -306,6 +310,10 @@ box.pack_end(button, False, False, 0)
 w.connect("destroy", Gtk.main_quit)
 w.show_all()
 Gtk.main()
+EOF
+mkdir -p config/includes.chroot/etc/default
+cat > config/includes.chroot/etc/default/locale <<'EOF'
+LANG=C.UTF-8
 EOF
 cat > config/includes.chroot/etc/sddm.conf.d/upolos.conf <<'EOF'
 [Autologin]
