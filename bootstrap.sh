@@ -205,6 +205,10 @@ polkit.addRule(function(action, subject) {
 POLKIT
 chmod 0644 config/includes.chroot/etc/polkit-1/rules.d/00-upolos-profile-lock.rules
 
+# Install the Qt/QML desktop shell into the live filesystem.
+install -m 0644 desktop/shell/main.py config/includes.chroot/usr/lib/upolos-d2/shell/main.py
+install -m 0644 desktop/shell/Main.qml config/includes.chroot/usr/lib/upolos-d2/shell/Main.qml
+
 cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
 #!/usr/bin/env python3
 import os, subprocess, gi
@@ -228,6 +232,7 @@ def confirm(_):
  if q.run()==Gtk.ResponseType.OK:
   try:
    subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=True,capture_output=True,text=True,timeout=30)
+   subprocess.Popen(["/usr/bin/python3","/usr/lib/upolos-d2/shell/main.py","--edition="+p.lower()],start_new_session=True)
    w.destroy()
   except Exception as e:
    err=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Edition lock failed")
