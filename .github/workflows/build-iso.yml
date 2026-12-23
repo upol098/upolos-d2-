@@ -1,5 +1,6 @@
 # Trigger a fresh ISO build
 name: Build and download upolos-d2 ISO
+# Manual rebuild requested; push trigger starts the full ISO pipeline.
 
 on:
   workflow_dispatch:
