@@ -211,7 +211,9 @@ install -D -m 0644 desktop/shell/Main.qml config/includes.chroot/usr/lib/upolos-
 
 cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
 #!/usr/bin/env python3
-import os, subprocess, gi
+import os, subprocess, time
+from pathlib import Path
+import gi
 gi.require_version("Gtk","3.0")
 from gi.repository import Gtk
 lock="/etc/upolos-d2/profile"
