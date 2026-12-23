@@ -133,6 +133,7 @@ def main() -> int:
     app.setApplicationName("upolos-d2")
     app.setOrganizationName("Upol")
     engine = QQmlApplicationEngine()
+    engine.warnings.connect(lambda warnings: [print(w.toString(), file=sys.stderr) for w in warnings])
     bridge = SystemBridge()
     engine.rootContext().setContextProperty("systemBridge", bridge)
     installed_qml = Path("/usr/lib/upolos-d2/shell/Main.qml")
