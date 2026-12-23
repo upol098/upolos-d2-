@@ -132,7 +132,8 @@ def main() -> int:
     engine = QQmlApplicationEngine()
     bridge = SystemBridge()
     engine.rootContext().setContextProperty("systemBridge", bridge)
-    qml = ROOT / "desktop" / "shell" / "Main.qml"
+    installed_qml = Path("/usr/lib/upolos-d2/shell/Main.qml")
+    qml = installed_qml if installed_qml.is_file() else ROOT / "desktop" / "shell" / "Main.qml"
     engine.load(QUrl.fromLocalFile(str(qml)))
     if not engine.rootObjects():
         return 1
