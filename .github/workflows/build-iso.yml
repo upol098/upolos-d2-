@@ -9,11 +9,10 @@ on:
 permissions:
   contents: read
 
-# Never cancel a long-running ISO build when another commit is pushed.
-# Keep builds queued so each requested ISO can finish.
+# Keep only the latest source revision building; older queued builds are obsolete.
 concurrency:
   group: upolos-d2-iso-${{ github.ref }}
-  queue: max
+  cancel-in-progress: true
 
 jobs:
   source-check:
