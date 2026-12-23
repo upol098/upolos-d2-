@@ -206,8 +206,8 @@ POLKIT
 chmod 0644 config/includes.chroot/etc/polkit-1/rules.d/00-upolos-profile-lock.rules
 
 # Install the Qt/QML desktop shell into the live filesystem.
-install -m 0644 desktop/shell/main.py config/includes.chroot/usr/lib/upolos-d2/shell/main.py
-install -m 0644 desktop/shell/Main.qml config/includes.chroot/usr/lib/upolos-d2/shell/Main.qml
+install -D -m 0644 desktop/shell/main.py config/includes.chroot/usr/lib/upolos-d2/shell/main.py
+install -D -m 0644 desktop/shell/Main.qml config/includes.chroot/usr/lib/upolos-d2/shell/Main.qml
 
 cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
 #!/usr/bin/env python3
