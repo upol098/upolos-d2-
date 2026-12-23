@@ -12,9 +12,14 @@ from pathlib import Path
 # Safe default for low-end GPUs and VirtualBox without 3D acceleration.
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
 
-from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QUrl
+from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QUrl, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,11 +35,22 @@ class SystemBridge(QObject):
         self._networks: list[dict[str, str]] = []
         self._status = "Network status unavailable"
         self._message = ""
+        self._cpu = 0
+        self._memory = 0
         self.refreshStatus()
+        self.updateMetrics()
 
     @Property(str, notify=statusChanged)
     def networkStatus(self) -> str:
         return self._status
+
+    @Property(int, notify=statusChanged)
+    def cpuUsage(self) -> int:
+        return self._cpu
+
+    @Property(int, notify=statusChanged)
+    def memoryUsage(self) -> int:
+        return self._memory
 
     @Property(str, notify=messageChanged)
     def message(self) -> str:
@@ -58,6 +74,19 @@ class SystemBridge(QObject):
             bytes(process.readAllStandardOutput()).decode(errors="replace").strip(),
             bytes(process.readAllStandardError()).decode(errors="replace").strip(),
         )
+
+    @Slot()
+    def updateMetrics(self) -> None:
+        if psutil is not None:
+            self._cpu = int(psutil.cpu_percent(interval=None))
+            self._memory = int(psutil.virtual_memory().percent)
+            self.statusChanged.emit()
+
+    @Slot()
+    def lockScreen(self) -> None:
+        if not QProcess.startDetached("swaylock", ["--color", "101827", "--indicator", "--clock", "--timestr", "%H:%M", "--datestr", "%A, %d %B"]):
+            self._message = "Screen locker could not start. Check swaylock installation."
+            self.messageChanged.emit(self._message)
 
     @Slot()
     def refreshStatus(self) -> None:
@@ -117,6 +146,8 @@ class SystemBridge(QObject):
             "files": ["thunar", str(Path.home())],
             "terminal": ["xfce4-terminal"],
             "settings": ["lxqt-config"],
+            "media": ["mpv"],
+            "photos": ["gthumb"],
         }
         command = allowed.get(app_id)
         if not command:
@@ -138,6 +169,9 @@ def main() -> int:
     engine.rootContext().setContextProperty("systemBridge", bridge)
     installed_qml = Path("/usr/lib/upolos-d2/shell/Main.qml")
     qml = installed_qml if installed_qml.is_file() else ROOT / "desktop" / "shell" / "Main.qml"
+    metrics_timer = QTimer()
+    metrics_timer.timeout.connect(bridge.updateMetrics)
+    metrics_timer.start(2500)
     engine.load(QUrl.fromLocalFile(str(qml)))
     if not engine.rootObjects():
         return 1

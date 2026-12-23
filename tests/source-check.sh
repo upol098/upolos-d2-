@@ -23,3 +23,11 @@ test -s "$ROOT/config/includes.chroot/usr/lib/upolos-d2/shell/Main.qml"
 python3 -m py_compile "$ROOT/config/includes.chroot/usr/local/bin/upolos-profile"
 sh -n "$ROOT/config/includes.chroot/usr/local/sbin/upolos-lock-profile"
 echo "Source checks passed. These checks do not validate a bootable ISO or hardware compatibility."
+
+# Desktop UI, live system metrics, and PAM-backed screen lock integration.
+grep -q 'Window.FullScreen' "$ROOT/desktop/shell/Main.qml"
+grep -q 'Quick settings' "$ROOT/desktop/shell/Main.qml"
+grep -q 'def lockScreen' "$ROOT/desktop/shell/main.py"
+grep -q 'swaylock' "$ROOT/desktop/shell/main.py"
+grep -q '^swaylock$' "$ROOT/bootstrap.sh"
+grep -q '^plymouth$' "$ROOT/bootstrap.sh"

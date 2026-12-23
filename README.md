@@ -2,11 +2,13 @@
 
 A Debian-based, x86_64 desktop OS project by Upol. The current hardware target is 4 GB RAM with balanced performance.
 
-> Development status: experimental foundation. This repository is not yet a complete OS image and has not been validated on physical hardware.
+ > Development status: experimental. ISO builds and source checks do not prove runtime compatibility; VirtualBox and physical hardware validation are still required.
 
 ## Current implementation in this branch
 
-- A Qt 6 / QML desktop-shell prototype with a panel, app launcher, dock, quick settings and profile-aware visual identity.
+- A Qt 6 / QML experimental desktop shell with a fullscreen panel, dock, app launcher, quick settings, settings overview and live CPU/RAM cards.
+- A swaylock-based screen-lock action (Meta+L or the power icon) using the Linux account's PAM authentication; it requires a valid password on the live user.
+- Plymouth splash packages and the standard spinner theme support the kernel's `quiet splash` boot path; this is not yet a custom Windows-style branded animation.
 - A Python/PySide6 system bridge for launching installed desktop applications and controlling Wi-Fi through NetworkManager's `nmcli`.
 - A Chromium launcher using a dedicated Upolos browser profile.
 - Runtime setup/check scripts for Wine/Proton and Waydroid. They are optional and are not started automatically.
@@ -30,7 +32,7 @@ python3 desktop/shell/main.py
 
 The shell expects a Wayland session and a running NetworkManager service for Wi-Fi controls. It can still display the desktop when NetworkManager is unavailable; network actions will report an error rather than pretending to connect.
 
-Select an initial edition with `UPOLOS_EDITION=nebula|pulse|stealth|nova`. The first-boot edition lock and installer integration are not implemented in this branch yet.
+Select an initial edition with `UPOLOS_EDITION=nebula|pulse|stealth|nova`. The first-boot edition lock is implemented in the live session. A guided disk installer, graphical login experience, complete settings controls and hardware validation are not yet implemented.
 
 Run source checks with:
 
@@ -40,4 +42,4 @@ bash tests/source-check.sh
 
 ## Planned work
 
-Bootable live image and installer, first-boot edition lock, full system settings, file manager, notifications, audio/Bluetooth/display controls, Chromium packaging, polished shell animations, runtime integration testing, accessibility, security review and physical-hardware validation remain future work.
+Bootable live image and installer, first-boot edition lock, full settings controls, notifications, audio/Bluetooth/display controls, Chromium packaging, advanced animations, runtime integration testing, accessibility, security review and physical-hardware validation remain future work.

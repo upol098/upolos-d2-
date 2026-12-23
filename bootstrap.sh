@@ -118,6 +118,9 @@ file-roller
 gnome-calculator
 gnome-system-monitor
 flameshot
+swaylock
+plymouth
+plymouth-themes
 EOF
 cat > config/includes.chroot/etc/skel/.config/openbox/autostart <<'EOF'
 nitrogen --restore &
