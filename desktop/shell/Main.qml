@@ -5,9 +5,15 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: root
     visible: true
-    visibility: Window.Maximized
+    width: 1280
+    height: 720
+    minimumWidth: 960
+    minimumHeight: 600
+    visibility: Window.FullScreen
     title: "upolos-d2"
     color: "#080d18"
+
+    Component.onCompleted: showFullScreen()
 
     property string edition: {
         const e = Qt.application.arguments.find(a => a.startsWith("--edition="))
