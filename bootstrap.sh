@@ -213,46 +213,99 @@ cat > config/includes.chroot/usr/local/bin/upolos-profile <<'EOF'
 #!/usr/bin/env python3
 import os, subprocess, time
 from pathlib import Path
+
+LOCK = Path("/etc/upolos-d2/profile")
+PROFILES = {
+    "Nebula": "Deep-space blue • balanced effects",
+    "Pulse": "Cyan highlights • lively accents",
+    "Stealth": "Minimal dark • low visual overhead",
+    "Nova": "Aurora • luminous accents",
+}
+
+def launch_shell(edition):
+    if edition not in PROFILES:
+        raise RuntimeError("Invalid locked edition: " + edition)
+    log_dir = Path.home() / ".local/state/upolos"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / "desktop-shell.log"
+    env = os.environ.copy()
+    env.setdefault("QT_QUICK_BACKEND", "software")
+    with log_path.open("w") as log:
+        proc = subprocess.Popen(
+            ["/usr/bin/python3", "/usr/lib/upolos-d2/shell/main.py",
+             "--edition=" + edition.lower()],
+            stdout=log, stderr=subprocess.STDOUT, env=env,
+            start_new_session=True
+        )
+    time.sleep(2)
+    if proc.poll() is not None:
+        details = log_path.read_text(errors="replace")[-2500:]
+        raise RuntimeError("UPOLOS Desktop Shell failed to start. Log: "
+                           + str(log_path) + "\\n" + details)
+    return proc
+
+# A locked edition must launch automatically on every subsequent login.
+if LOCK.is_file():
+    try:
+        launch_shell(LOCK.read_text().strip())
+    except Exception as exc:
+        raise SystemExit(str(exc))
+    raise SystemExit(0)
+
 import gi
-gi.require_version("Gtk","3.0")
+gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
-lock="/etc/upolos-d2/profile"
-if os.path.exists(lock): raise SystemExit("Profile already selected; reinstall to change.")
-profiles={"Nebula":"Deep-space blue • balanced effects","Pulse":"Cyan highlights • lively accents","Stealth":"Minimal dark • low visual overhead","Nova":"Aurora • luminous accents"}
-w=Gtk.Window(title="Welcome to upolos-d2"); w.set_border_width(24); w.set_default_size(460,300)
-b=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14); w.add(b)
-b.pack_start(Gtk.Label(label="UPOLOS / D2"),False,False,0)
-b.pack_start(Gtk.Label(label="Choose once. Changing edition later requires reinstalling."),False,False,0)
-c=Gtk.ComboBoxText()
-for p in profiles:c.append_text(p)
-c.set_active(0); b.pack_start(c,False,False,0)
-d=Gtk.Label(label=profiles["Nebula"]); b.pack_start(d,False,False,0)
-c.connect("changed",lambda x:d.set_text(profiles[x.get_active_text()]))
-def confirm(_):
- p=c.get_active_text()
- q=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text="Lock "+p+" edition?")
- if q.run()==Gtk.ResponseType.OK:
-  try:
-   subprocess.run(["pkexec","/usr/local/sbin/upolos-lock-profile",p],check=True,capture_output=True,text=True,timeout=30)
-   log_dir=Path.home()/".local/state/upolos"
-   log_dir.mkdir(parents=True,exist_ok=True)
-   log_path=log_dir/"desktop-shell.log"
-   env=os.environ.copy()
-   env.setdefault("QT_QUICK_BACKEND","software")
-   with log_path.open("w") as log:
-    proc=subprocess.Popen(["/usr/bin/python3","/usr/lib/upolos-d2/shell/main.py","--edition="+p.lower()],stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)
-   time.sleep(2)
-   if proc.poll() is not None:
-    details=log_path.read_text(errors="replace")[-2500:]
-    raise RuntimeError("Desktop Shell could not start. Log: "+str(log_path)+"\n"+details)
-   w.destroy()
-  except Exception as e:
-   err=Gtk.MessageDialog(transient_for=w,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.CLOSE,text="Edition lock failed")
-   err.format_secondary_text(str(e))
-   err.run(); err.destroy()
- q.destroy()
-btn=Gtk.Button(label="Confirm edition"); btn.connect("clicked",confirm); b.pack_end(btn,False,False,0)
-w.connect("destroy",Gtk.main_quit); w.show_all(); Gtk.main()
+
+w = Gtk.Window(title="Welcome to upolos-d2")
+w.set_border_width(24)
+w.set_default_size(460, 300)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+w.add(box)
+box.pack_start(Gtk.Label(label="UPOLOS / D2"), False, False, 0)
+box.pack_start(Gtk.Label(
+    label="Choose once. Changing edition later requires reinstalling."
+), False, False, 0)
+choice = Gtk.ComboBoxText()
+for name in PROFILES:
+    choice.append_text(name)
+choice.set_active(0)
+box.pack_start(choice, False, False, 0)
+description = Gtk.Label(label=PROFILES["Nebula"])
+box.pack_start(description, False, False, 0)
+choice.connect("changed", lambda widget: description.set_text(
+    PROFILES[widget.get_active_text()]
+))
+
+def confirm(_button):
+    edition = choice.get_active_text()
+    dialog = Gtk.MessageDialog(
+        transient_for=w, flags=0, message_type=Gtk.MessageType.WARNING,
+        buttons=Gtk.ButtonsType.OK_CANCEL, text="Lock " + edition + " edition?"
+    )
+    if dialog.run() == Gtk.ResponseType.OK:
+        try:
+            subprocess.run(
+                ["pkexec", "/usr/local/sbin/upolos-lock-profile", edition],
+                check=True, capture_output=True, text=True, timeout=30
+            )
+            launch_shell(edition)
+            w.destroy()
+        except Exception as exc:
+            error = Gtk.MessageDialog(
+                transient_for=w, flags=0, message_type=Gtk.MessageType.ERROR,
+                buttons=Gtk.ButtonsType.CLOSE, text="UPOLOS startup failed"
+            )
+            error.format_secondary_text(str(exc))
+            error.run()
+            error.destroy()
+    dialog.destroy()
+
+button = Gtk.Button(label="Confirm edition")
+button.connect("clicked", confirm)
+box.pack_end(button, False, False, 0)
+w.connect("destroy", Gtk.main_quit)
+w.show_all()
+Gtk.main()
 EOF
 cat > config/includes.chroot/etc/sddm.conf.d/upolos.conf <<'EOF'
 [Autologin]
