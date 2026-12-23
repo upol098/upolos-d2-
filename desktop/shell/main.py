@@ -9,6 +9,9 @@ import os
 import sys
 from pathlib import Path
 
+# Safe default for low-end GPUs and VirtualBox without 3D acceleration.
+os.environ.setdefault("QT_QUICK_BACKEND", "software")
+
 from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
