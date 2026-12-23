@@ -114,9 +114,9 @@ class SystemBridge(QObject):
     def launchApp(self, app_id: str) -> None:
         allowed = {
             "browser": ["chromium", "--user-data-dir=" + str(Path.home() / ".config/upolos/ubrowser")],
-            "files": ["xdg-open", str(Path.home())],
-            "terminal": ["x-terminal-emulator"],
-            "settings": ["upolos-settings"],
+            "files": ["thunar", str(Path.home())],
+            "terminal": ["xfce4-terminal"],
+            "settings": ["lxqt-config"],
         }
         command = allowed.get(app_id)
         if not command:
