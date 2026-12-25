@@ -1,6 +1,0 @@
-[submodule "upstream/lumo-os"]
-	path = upstream/lumo-os
-	url = https://github.com/salom600/lumo-os.git
-[submodule "upstream/luma-os"]
-	path = upstream/luma-os
-	url = https://github.com/ikarelin/luma-os.git
