@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec wofi --show drun --prompt "Search apps" --allow-images --insensitive
