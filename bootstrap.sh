@@ -485,7 +485,7 @@ echo "ISO boot files verified: $ISO"
 # Publish reproducibility metadata beside the image for every CI build.
 sha256sum "$ISO" > SHA256SUMS
 if [[ -s chroot/var/lib/dpkg/status ]]; then
-  awk '/^Package: / { package=$2 } /^Version: / { print package "\\t" $2 }' chroot/var/lib/dpkg/status | sort > PACKAGE-MANIFEST.txt
+  awk '/^Package: / { package=$2 } /^Version: / { printf "%s\\t%s\\n", package, $2 }' chroot/var/lib/dpkg/status | sort > PACKAGE-MANIFEST.txt
 else
   echo "Package database not found in chroot" >&2
   exit 1
