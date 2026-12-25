@@ -1,58 +1,25 @@
 # UPOLOS D2
 
-**A lightweight Debian-based desktop operating system.**
+A lightweight, custom Debian 13 desktop OS. UPOLOS is its own implementation, taking selected ideas from Lumo OS (labwc/Waybar desktop, launcher, controls, low-memory tuning) and Luma OS (live-build, hybrid ISO, installer and boot validation). Upstream repositories are references only; no upstream submodules or complete file trees are shipped.
 
-UPOLOS D2 is being rebuilt on a clean foundation using two upstream projects:
+## Planned features
+- Debian 13 trixie, amd64
+- labwc Wayland, Waybar panel/dock, Wofi launcher and UPOLOS control center
+- SDDM login, Calamares installer, GRUB BIOS/UEFI boot
+- NetworkManager, PipeWire, Bluetooth, firmware, zram and VM guest tools
 
-- **Lumo OS** supplies the lightweight Wayland desktop foundation: labwc, Waybar, custom desktop tools, SDDM greeter, PipeWire, zram, and its build/test engineering.
-- **Luma OS** supplies reference implementations and design patterns for Debian live-build configuration, hybrid ISO production, firmware selection, boot branding, and Calamares installer integration.
+## Status
+Fresh implementation in progress. Source validation and ISO build are not yet confirmed. Do not install over an existing OS until BIOS, UEFI, installer and installed-boot tests pass.
 
-This repository intentionally starts with a clean project tree. The previous UPOLOS implementation is preserved in the Git branch
-`backup/pre-fresh-rebuild-20261225`.
-
-## Current engineering status
-
-This is a fresh integration foundation, **not yet a finished installable ISO**. The upstream projects are pinned as Git submodules. The next work is to adapt the Lumo desktop identity and packages to UPOLOS, selectively integrate and validate Luma's installer/live-build pieces, and then enable ISO production only after the integrated configuration passes checks.
-
-## Design targets
-
-- Debian 13 (trixie), amd64
-- Low-memory desktop suitable for 4 GB RAM systems
-- labwc / Wayland desktop, with XWayland compatibility
-- SDDM greeter and a real user login flow
-- PipeWire audio, NetworkManager, Bluetooth, firmware, zram
-- BIOS and UEFI boot support
-- Calamares installer, after end-to-end validation
-- UPOLOS branding and original assets
-
-## Upstream sources
-
-The exact upstream repositories and pinned commits are recorded in `.gitmodules` and the Git tree:
-
-- [salom600/lumo-os](https://github.com/salom600/lumo-os) — GPL-3.0-or-later
-- [ikarelin/luma-os](https://github.com/ikarelin/luma-os) — MIT (subject to the upstream project's notices and asset-specific terms)
-
-Do not copy Luma raster concept assets into release media as final branding without checking its trademark and asset notes. Do not remove upstream copyright or license notices.
-
-## Checkout
-
+## Build
+On Debian 13:
 ```bash
-git clone --recurse-submodules https://github.com/upol098/upolos-d2-.git
+sudo apt update
+sudo apt install -y live-build xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools debootstrap
+git clone https://github.com/upol098/upolos-d2-.git
 cd upolos-d2-
+sudo ./scripts/build-iso.sh
 ```
+ISO output: `dist/UPOLOS-D2-amd64.iso`.
 
-If already cloned:
-
-```bash
-git submodule update --init --recursive
-```
-
-## Validation
-
-Run the repository's source checks:
-
-```bash
-bash scripts/check-source.sh
-```
-
-ISO generation is deliberately not advertised as ready until the integrated UPOLOS build and QEMU boot/installer tests are in place.
+See `docs/ARCHITECTURE.md`, `docs/VM-TEST-PLAN.md` and `THIRD_PARTY_NOTICES.md`.
