@@ -16,4 +16,4 @@ if [[ -z "$ISO" ]]; then echo "ERROR: live-build produced no ISO" >&2; exit 1; f
 mv "$ISO" dist/UPOLOS-D2-amd64.iso
 sha256sum dist/UPOLOS-D2-amd64.iso > dist/SHA256SUMS
 printf 'Build UTC: %s\n' "$(date -u +%FT%TZ)" > dist/build-info.txt
-echo "ISO ready: dist/UPOLOS-D2-amd64.iso"
+echo "ISO ready: dist/UPOLOS-D2-amd64.iso"\n# Keep a small manifest beside the image for reproducibility.\nfind config -type f -print | sort > dist/config-file-manifest.txt
