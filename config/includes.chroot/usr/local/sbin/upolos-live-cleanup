@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+if [ ! -d /run/live/medium ] && [ ! -e /run/live/boot-dev ]; then
+  rm -f /etc/sudoers.d/90-upolos-live
+fi
