@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><decoration>server</decoration><gap>8</gap></core>
+  <theme><name>Adwaita</name><cornerRadius>10</cornerRadius></theme>
+  <keyboard>
+    <keybind key="W-Return"><action name="Execute" command="foot"/></keybind>
+    <keybind key="W-d"><action name="Execute" command="upolos-launcher"/></keybind>
+    <keybind key="W-s"><action name="Execute" command="upolos-control-center"/></keybind>
+    <keybind key="W-e"><action name="Execute" command="thunar"/></keybind>
+    <keybind key="W-q"><action name="Close"/></keybind>
+    <keybind key="W-l"><action name="Execute" command="swaylock -f"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+  </keyboard>
+  <mouse><default/><context name="Root"><mousebind button="Right" action="Press"><action name="ShowMenu" menu="root-menu"/></mousebind></context></mouse>
+  <windowRules/>
+</labwc_config>
