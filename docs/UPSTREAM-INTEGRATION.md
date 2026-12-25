@@ -38,12 +38,12 @@ This branch records the compatibility and licensing decisions before importing u
 
 ## Planned implementation sequence
 
-- [ ] Inventory the current UPOLOS build scripts, package lists, live hooks, session files and CI workflow.
-- [ ] Compare upstream package lists and select only packages required by the UPOLOS session.
-- [ ] Add a reproducible CI build with artifact checksums, package manifest and explicit failure reporting.
+- [x] Inventory the current UPOLOS build scripts, package lists, live hooks, session files and CI workflow.
+- [x] Compare upstream package lists and select only packages required by the UPOLOS session.
+- [x] Add CI for the integration branch and emit ISO checksums, package manifest and build metadata (pending a successful Actions run).
 - [ ] Add automated QEMU boot smoke tests and capture boot/session logs.
 - [ ] Integrate a branded installer only after testing BIOS and UEFI paths in disposable virtual disks.
-- [ ] Add optional system tools only when they have a working backend, graceful missing-service behavior and low-memory impact.
+- [x] Add Wi-Fi, Bluetooth and PipeWire audio controls with missing-service error handling; add zram, journal limits and firmware baseline.
 - [ ] Run source checks, shell syntax checks, package dependency checks, QEMU tests and a 4 GB RAM performance test.
 
 ## Validation gate
@@ -63,4 +63,4 @@ A release candidate must pass:
 - Lumo OS: https://github.com/salom600/lumo-os
 - Luma OS: https://github.com/ikarelin/luma-os
 
-This document is an integration plan, not a claim that upstream features have already been merged or that an ISO has passed these tests.
+## Implemented in the integration branch\n\n- UPOLOS Qt/QML remains the only desktop shell; Lumo's lightweight-system principles are applied through zram, bounded journald storage, VM tuning and firmware selection.\n- The live labwc session now starts the edition selector from its session autostart.\n- Quick settings now expose real Bluetooth power and PipeWire output-volume/mute actions, in addition to NetworkManager Wi-Fi actions.\n- The ISO workflow now runs for `integration/**` branches and is configured to publish checksums, a package manifest and build metadata.\n- The Luma contribution is limited to Debian live-build/hybrid-image design principles; no unverified Calamares configuration or server-specific build assumptions are copied.\n\nThis branch contains source changes, not a verified release. The GitHub Actions build, BIOS/UEFI boot, first-boot flow, audio/Bluetooth hardware, installer and physical-device checks still need to pass before the OS can be called complete or safe for installation.
