@@ -148,7 +148,10 @@ chmod 0755 config/includes.chroot/etc/skel/.config/labwc/autostart
 
 # Lightweight tuning adapted from Lumo OS principles: zram first, bounded
 # journal growth, and conservative cache/writeback settings for 4 GB systems.
-mkdir -p config/includes.chroot/etc/systemd/journald.conf.d config/includes.chroot/etc/sysctl.d
+mkdir -p config/includes.chroot/etc/default \
+  config/includes.chroot/etc/systemd/journald.conf.d \
+  config/includes.chroot/etc/sysctl.d \
+  config/hooks/normal
 cat > config/includes.chroot/etc/default/zramswap <<'EOF'
 ALGO=zstd
 PERCENT=50
