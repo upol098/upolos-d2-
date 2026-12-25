@@ -1,16 +1,8 @@
 # Third-party notices
 
-## Lumo OS
-- Source: https://github.com/salom600/lumo-os
-- License: GNU GPL version 3.0 or later.
-- The Lumo OS submodule is pinned to commit `5c80cd48b29f1c3467510781a3dd8eb4f613c5db`.
-- Preserve all copyright, license, and source-offer requirements when distributing adapted GPL-covered code.
+UPOLOS D2 is a new implementation and does not include upstream repositories as submodules.
 
-## Luma OS
-- Source: https://github.com/ikarelin/luma-os
-- License: MIT for project scripts, configuration, documentation, and original SVG concepts unless a file says otherwise.
-- The Luma OS submodule is pinned to commit `54e0defe82b97b143644474c77142d535a4ef865`.
-- Review `TRADEMARKS.md` and asset-specific notes before reusing artwork. Generated raster brand concepts are not automatically approved release assets.
+- Lumo OS: https://github.com/salom600/lumo-os — GPL-3.0-or-later. Technical reference for lightweight Wayland desktop composition, controls, low-memory tuning, firmware and VM validation. If Lumo source code is incorporated later, preserve notices and comply with GPL for derivative portions.
+- Luma OS: https://github.com/ikarelin/luma-os — MIT for project code/configuration/documentation as stated upstream, subject to per-file notices. Technical reference for Debian live-build, hybrid ISO and Calamares integration. Do not reuse its trademarks or artwork as UPOLOS branding.
 
-## Debian
-Debian packages and firmware retain their own licenses and redistribution conditions. The final ISO must include the relevant notices and comply with Debian archive policies.
+Debian packages, firmware and bundled software retain their own licenses.
