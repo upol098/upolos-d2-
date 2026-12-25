@@ -1,0 +1,33 @@
+name: Build UPOLOS D2 ISO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['auto/**', 'config/**', 'scripts/**', '.github/workflows/build-iso.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install live-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools debootstrap
+      - name: Validate source
+        run: bash scripts/check-source.sh
+      - name: Build ISO
+        run: sudo bash scripts/build-iso.sh
+      - name: Upload ISO and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: upolos-d2-amd64-iso
+          path: |
+            dist/UPOLOS-D2-amd64.iso
+            dist/SHA256SUMS
+            dist/live-build.log
+            dist/build-info.txt
+          if-no-files-found: error
+          retention-days: 14
