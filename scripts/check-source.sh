@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-
-test -s README.md
-test -s .gitmodules
-test -s docs/ARCHITECTURE.md
-test -s docs/BUILD_PLAN.md
-test -s THIRD_PARTY_NOTICES.md
-
-grep -q 'salom600/lumo-os' .gitmodules
-grep -q 'ikarelin/luma-os' .gitmodules
-grep -q 'Debian 13' README.md
-grep -q 'Calamares' docs/ARCHITECTURE.md
-
-if git submodule status | grep -q '^-'; then
-  echo "ERROR: one or more upstream submodules are not initialized"
-  exit 1
-fi
-
-echo "UPOLOS D2 source foundation checks passed."
+required=(auto/config config/package-lists/upolos-base.list.chroot config/package-lists/upolos-desktop.list.chroot config/package-lists/upolos-system.list.chroot config/package-lists/upolos-installer.list.chroot config/includes.chroot/etc/xdg/labwc/autostart config/includes.chroot/etc/xdg/waybar/config.jsonc config/includes.chroot/usr/bin/upolos-launcher config/includes.chroot/usr/bin/upolos-control-center config/includes.chroot/etc/calamares/settings.conf scripts/build-iso.sh)
+for f in "${required[@]}"; do test -s "$f" || { echo "Missing: $f"; exit 1; }; done
+bash -n scripts/build-iso.sh
+sh -n auto/config
+sh -n config/hooks/normal/010-upolos-release.chroot
+sh -n config/hooks/normal/020-upolos-live-privileges.chroot
+sh -n config/includes.chroot/usr/bin/upolos-launcher
+sh -n config/includes.chroot/usr/bin/upolos-control-center
+python3 -m json.tool config/includes.chroot/etc/xdg/waybar/config.jsonc >/dev/null
+echo "UPOLOS D2 source validation passed."
