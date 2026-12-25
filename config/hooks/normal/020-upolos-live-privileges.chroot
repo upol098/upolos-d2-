@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Temporary live-session convenience only; remove this rule after installation.
+install -d -m 0755 /etc/sudoers.d
+printf '%s\n' 'user ALL=(ALL:ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-upolos-live
+chmod 0440 /etc/sudoers.d/90-upolos-live
