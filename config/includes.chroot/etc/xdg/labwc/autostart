@@ -1,0 +1,8 @@
+#!/bin/sh
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
+waybar &
+mako &
+mate-polkit &
+swayidle -w timeout 900 'swaylock -f' timeout 2400 'systemctl suspend' before-sleep 'swaylock -f' &
+xdg-user-dirs-update &
