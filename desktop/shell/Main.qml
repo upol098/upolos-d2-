@@ -213,13 +213,20 @@ ApplicationWindow {
     Rectangle {
         id: quick
         visible: root.quickOpen
-        width: 340; height: 260; radius: 22
+        width: 360; height: 370; radius: 22
         anchors { top: panel.bottom; right: panel.right; topMargin: 12 }
         color: "#f0182942"; border.color: "#526d8d"
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 20; spacing: 12
             Label { text: "Quick settings"; color: "#f2f6ff"; font.pixelSize: 21; font.bold: true }
             Label { text: systemBridge.networkStatus; color: "#b8c8dc"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Button { text: systemBridge.bluetoothStatus; Layout.fillWidth: true; onClicked: systemBridge.toggleBluetooth() }
+                Button { text: systemBridge.audioMuted ? "Unmute" : "Mute"; onClicked: systemBridge.toggleMute() }
+            }
+            Label { text: "Output volume  " + Math.round(systemBridge.volumeLevel * 100) + "%"; color: "#b8c8dc" }
+            Slider { Layout.fillWidth: true; from: 0; to: 1; value: systemBridge.volumeLevel; onMoved: systemBridge.setVolume(value) }
             Button { text: "Scan Wi-Fi networks"; Layout.fillWidth: true; onClicked: systemBridge.scanWifi() }
             Repeater {
                 model: systemBridge.wifiNetworks
@@ -229,7 +236,7 @@ ApplicationWindow {
                 }
             }
             Label { text: systemBridge.message; color: root.accent; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Button { text: "Refresh network status"; Layout.fillWidth: true; onClicked: systemBridge.refreshStatus() }
+            Button { text: "Refresh system controls"; Layout.fillWidth: true; onClicked: { systemBridge.refreshStatus(); systemBridge.refreshBluetooth(); systemBridge.refreshAudio() } }
         }
     }
 
