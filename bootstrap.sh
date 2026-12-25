@@ -481,6 +481,26 @@ ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
 test -n "$ISO"
 xorriso -indev "$ISO" -ls /isolinux | grep -Fq isolinux.cfg
 echo "ISO boot files verified: $ISO"
+
+# Publish reproducibility metadata beside the image for every CI build.
+sha256sum "$ISO" > SHA256SUMS
+if [[ -s chroot/var/lib/dpkg/status ]]; then
+  awk '/^Package: / { package=$2 } /^Version: / { print package "\\t" $2 }' chroot/var/lib/dpkg/status | sort > PACKAGE-MANIFEST.txt
+else
+  echo "Package database not found in chroot" >&2
+  exit 1
+fi
+{
+  echo "Project: UPOLOS D2"
+  echo "Base: Debian 13 (Trixie)"
+  echo "Architecture: amd64"
+  echo "Source revision: $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "Build time (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "ISO: $(basename "$ISO")"
+} > BUILD-INFO.txt
+test -s SHA256SUMS
+test -s PACKAGE-MANIFEST.txt
+test -s BUILD-INFO.txt
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile
