@@ -1,0 +1,24 @@
+name: UPOLOS D2 source validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with pinned upstream sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Validate project foundation
+        run: bash scripts/check-source.sh
+      - name: Show pinned upstream revisions
+        run: git submodule status

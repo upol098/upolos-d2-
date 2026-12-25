@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=UStore
-GenericName=Software Center
-Comment=Discover and install upolos-d2 applications
-Exec=/usr/bin/upolos-store
-Icon=system-software-install
-Terminal=false
-Categories=System;PackageManager;
