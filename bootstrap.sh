@@ -71,7 +71,13 @@ qml6-module-qtquick
 qml6-module-qtquick-controls
 qml6-module-qtquick-layouts
 qml6-module-qtquick-effects
+qml6-module-qtquick-window
+qml6-module-qtquick-templates
+qml6-module-qtqml-workerscript
+qml6-module-qtqml-models
 python3
+python3-gi
+gir1.2-gtk-3.0
 python3-pyside6.qtcore
 python3-pyside6.qtgui
 python3-pyside6.qtqml
@@ -91,10 +97,19 @@ fonts-noto-core
 fonts-noto-color-emoji
 network-manager
 network-manager-gnome
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-intel-graphics
+mesa-vulkan-drivers
+zram-tools
 wpasupplicant
 bluez
 blueman
 pipewire
+pipewire-bin
 wireplumber
 libspa-0.2-bluetooth
 pipewire-audio
@@ -122,6 +137,42 @@ swaylock
 plymouth
 plymouth-themes
 EOF
+# UPOLOS keeps a single labwc session. Start the edition selector from the
+# actual labwc session autostart rather than relying on a desktop environment.
+mkdir -p config/includes.chroot/etc/skel/.config/labwc
+cat > config/includes.chroot/etc/skel/.config/labwc/autostart <<'EOF'
+#!/bin/sh
+upolos-profile &
+EOF
+chmod 0755 config/includes.chroot/etc/skel/.config/labwc/autostart
+
+# Lightweight tuning adapted from Lumo OS principles: zram first, bounded
+# journal growth, and conservative cache/writeback settings for 4 GB systems.
+mkdir -p config/includes.chroot/etc/systemd/journald.conf.d config/includes.chroot/etc/sysctl.d
+cat > config/includes.chroot/etc/default/zramswap <<'EOF'
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+EOF
+cat > config/includes.chroot/etc/systemd/journald.conf.d/10-upolos-limits.conf <<'EOF'
+[Journal]
+SystemMaxUse=100M
+RuntimeMaxUse=50M
+SystemMaxFileSize=20M
+EOF
+cat > config/includes.chroot/etc/sysctl.d/90-upolos-low-memory.conf <<'EOF'
+vm.swappiness=100
+vm.vfs_cache_pressure=75
+vm.dirty_background_ratio=5
+vm.dirty_ratio=15
+EOF
+cat > config/hooks/normal/0200-upolos-low-memory.hook.chroot <<'EOF'
+#!/bin/sh
+set -eu
+systemctl enable zramswap.service 2>/dev/null || true
+EOF
+chmod 0755 config/hooks/normal/0200-upolos-low-memory.hook.chroot
+
 cat > config/includes.chroot/etc/skel/.config/openbox/autostart <<'EOF'
 nitrogen --restore &
 picom --config "$HOME/.config/picom/picom.conf" &
