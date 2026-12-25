@@ -1,0 +1,9 @@
+[Unit]
+Description=Remove live-only UPOLOS privileges from installed systems
+After=local-fs.target
+ConditionPathExists=/etc/sudoers.d/90-upolos-live
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/upolos-live-cleanup
+[Install]
+WantedBy=multi-user.target
