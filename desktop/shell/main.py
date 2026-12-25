@@ -134,7 +134,7 @@ class SystemBridge(QObject):
         code, out, err = self._run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
         if code == 0:
             import re
-            match = re.search(r"Volume:\\s*([0-9.]+)", out)
+            match = re.search(r"Volume:\s*([0-9.]+)", out)
             if match:
                 self._volume = max(0.0, min(1.0, float(match.group(1))))
             self._muted = "[MUTED]" in out
@@ -240,6 +240,10 @@ def main() -> int:
     metrics_timer = QTimer()
     metrics_timer.timeout.connect(bridge.updateMetrics)
     metrics_timer.start(2500)
+    controls_timer = QTimer()
+    controls_timer.timeout.connect(bridge.refreshBluetooth)
+    controls_timer.timeout.connect(bridge.refreshAudio)
+    controls_timer.start(20000)
     engine.load(QUrl.fromLocalFile(str(qml)))
     if not engine.rootObjects():
         return 1
