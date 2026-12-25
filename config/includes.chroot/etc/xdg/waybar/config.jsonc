@@ -1,0 +1,16 @@
+{
+  "layer":"top","position":"top","height":38,"spacing":8,
+  "modules-left":["custom/menu","wlr/workspaces","wlr/taskbar"],
+  "modules-center":["clock"],
+  "modules-right":["network","bluetooth","pulseaudio","battery","custom/control","custom/power"],
+  "custom/menu":{"format":"UPOLOS","tooltip":false,"on-click":"upolos-launcher"},
+  "wlr/workspaces":{"format":"{name}","on-click":"activate"},
+  "wlr/taskbar":{"format":"{icon}","icon-size":18,"tooltip-format":"{title}","on-click":"activate"},
+  "clock":{"format":"{:%a, %d %b  %H:%M}"},
+  "network":{"format-wifi":"Wi-Fi","format-ethernet":"LAN","format-disconnected":"Offline","tooltip-format":"{ifname}: {ipaddr}","on-click":"nm-connection-editor"},
+  "bluetooth":{"format":"BT","format-disabled":"BT off","format-off":"BT off","format-connected":"BT {num_connections}","on-click":"blueman-manager"},
+  "pulseaudio":{"format":"Audio {volume}%","format-muted":"Muted","on-click":"pavucontrol","on-click-right":"wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle","scroll-step":5},
+  "battery":{"format":"{capacity}%","states":{"warning":25,"critical":10}},
+  "custom/control":{"format":"Settings","tooltip":"UPOLOS Control Center","on-click":"upolos-control-center"},
+  "custom/power":{"format":"Power","tooltip":"Power","on-click":"wlogout"}
+}
