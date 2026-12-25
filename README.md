@@ -1,45 +1,63 @@
-# upolos-d2
+# UPOLOS D2
 
-A Debian-based, x86_64 desktop OS project by Upol. The current hardware target is 4 GB RAM with balanced performance.
+**UPOLOS D2** is Upol's experimental Debian 13 (Trixie) x86_64 desktop OS, built around a custom Qt 6 / QML desktop and a lightweight Wayland session.
 
- > Development status: experimental. ISO builds and source checks do not prove runtime compatibility; VirtualBox and physical hardware validation are still required.
+> Status: active development / experimental. A successful source check or ISO build is not proof of reliable installation or hardware compatibility.
 
-## Current implementation in this branch
+## Desktop experience
 
-- A Qt 6 / QML experimental desktop shell with a fullscreen panel, dock, app launcher, quick settings, settings overview and live CPU/RAM cards.
-- A swaylock-based screen-lock action (Meta+L or the power icon) using the Linux account's PAM authentication; it requires a valid password on the live user.
-- Plymouth splash packages and the standard spinner theme support the kernel's `quiet splash` boot path; this is not yet a custom Windows-style branded animation.
-- A Python/PySide6 system bridge for launching installed desktop applications and controlling Wi-Fi through NetworkManager's `nmcli`.
-- A Chromium launcher using a dedicated Upolos browser profile.
-- Runtime setup/check scripts for Wine/Proton and Waydroid. They are optional and are not started automatically.
-- A Debian 13 (Trixie) package baseline and developer checks.
+- Custom fullscreen Qt 6 / QML desktop with top panel, floating dock, app launcher, quick settings and settings overview.
+- Four first-boot editions: Nebula, Pulse, Stealth and Nova. The selected edition is stored once; changing it requires reinstalling.
+- Lock screen shortcut: Meta+L or the power icon. Authentication uses the live account's PAM password.
+- Live CPU and memory indicators.
+- App launchers for Chromium, Thunar, terminal, settings, media player and photos.
+- Wi-Fi scanning and connection through NetworkManager.
+- Bluetooth power control through BlueZ and audio volume/mute through PipeWire when those services and devices are available.
+- Software-rendering fallback for low-end GPUs and virtual machines.
 
-## Hardware and compatibility targets
+## Lightweight and hardware integration
 
-- x86_64 only; 4 GB RAM minimum target.
-- Linux applications run natively.
-- Windows applications use Wine; Proton is optional for compatible games. Not every Windows application or game is supported.
-- Android applications use Waydroid where the kernel, graphics stack and device support it. Google Play services and every Android app are not guaranteed.
-- Windows virtual machines are optional and are not part of the 4 GB baseline.
+UPOLOS keeps one desktop session instead of installing two competing shells. It selectively applies ideas from the upstream Lumo OS project:
 
-## Development
+- zram-based memory compression for low-memory systems;
+- bounded system journal usage and conservative VM settings;
+- Debian firmware packages for common wireless and graphics devices;
+- PipeWire / WirePlumber audio and BlueZ Bluetooth integration.
 
-On Debian 13, install the packages listed in `packaging/apt/upolos-desktop.list`, then run:
+The base target is 4 GB RAM, but actual performance depends on the CPU, GPU, storage and running applications. Firmware packages can increase ISO size.
+
+## Build and test
+
+On Debian 13, install the packages in `packaging/apt/upolos-desktop.list`, then run:
 
 ```bash
-python3 desktop/shell/main.py
+bash bootstrap.sh
+sudo bash scripts/build-iso.sh
 ```
 
-The shell expects a Wayland session and a running NetworkManager service for Wi-Fi controls. It can still display the desktop when NetworkManager is unavailable; network actions will report an error rather than pretending to connect.
-
-Select an initial edition with `UPOLOS_EDITION=nebula|pulse|stealth|nova`. The first-boot edition lock is implemented in the live session. A guided disk installer, graphical login experience, complete settings controls and hardware validation are not yet implemented.
-
-Run source checks with:
+Run source checks:
 
 ```bash
 bash tests/source-check.sh
 ```
 
-## Planned work
+GitHub Actions builds on `main` and `integration/**` pushes. The artifact is intended to include the ISO, SHA256 checksum, package manifest and build metadata.
 
-Bootable live image and installer, first-boot edition lock, full settings controls, notifications, audio/Bluetooth/display controls, Chromium packaging, advanced animations, runtime integration testing, accessibility, security review and physical-hardware validation remain future work.
+## Upstream integration
+
+- Lumo OS (GPL-3.0-or-later): lightweight session and system-integration ideas.
+- Luma OS (MIT, subject to per-file notices): Debian live-build and installer/bootloader design ideas.
+
+UPOLOS does not copy either complete distribution, does not ship GNOME as a second desktop, and does not reuse upstream branding. Adapted code and assets must retain their applicable notices and license terms.
+
+See [docs/UPSTREAM-INTEGRATION.md](docs/UPSTREAM-INTEGRATION.md) for the integration record.
+
+## Known limitations
+
+- No validated guided disk installer yet; do not replace an existing OS or format a disk based on this experimental build.
+- SDDM / labwc startup, edition persistence, lock/unlock and the new Bluetooth/audio controls still require QEMU and physical-hardware validation.
+- Settings pages are not yet a complete system control center.
+- Windows compatibility (Wine/Proton) and Android compatibility (Waydroid) are optional, hardware-dependent add-ons and are not part of the base image.
+- BIOS and UEFI boot, networking, sound, graphics, suspend/resume and installation must be tested on real target hardware before any stable release.
+
+Created by **UPOL**.

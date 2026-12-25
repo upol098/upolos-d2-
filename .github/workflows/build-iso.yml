@@ -5,7 +5,7 @@ name: Build and download upolos-d2 ISO
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'integration/**']
 
 permissions:
   contents: read
@@ -75,10 +75,21 @@ jobs:
           fi
       - name: Build ISO
         run: sudo bash -x ./scripts/build-iso.sh
-      - name: Upload ISO artifact
+      - name: Verify build metadata
+        run: |
+          set -euo pipefail
+          test -s SHA256SUMS
+          test -s PACKAGE-MANIFEST.txt
+          test -s BUILD-INFO.txt
+          sha256sum --check SHA256SUMS
+      - name: Upload ISO and validation metadata
         uses: actions/upload-artifact@v4
         with:
           name: upolos-d2-iso-${{ github.sha }}
-          path: "*.iso"
+          path: |
+            *.iso
+            SHA256SUMS
+            PACKAGE-MANIFEST.txt
+            BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 14

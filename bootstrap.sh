@@ -71,7 +71,13 @@ qml6-module-qtquick
 qml6-module-qtquick-controls
 qml6-module-qtquick-layouts
 qml6-module-qtquick-effects
+qml6-module-qtquick-window
+qml6-module-qtquick-templates
+qml6-module-qtqml-workerscript
+qml6-module-qtqml-models
 python3
+python3-gi
+gir1.2-gtk-3.0
 python3-pyside6.qtcore
 python3-pyside6.qtgui
 python3-pyside6.qtqml
@@ -91,10 +97,19 @@ fonts-noto-core
 fonts-noto-color-emoji
 network-manager
 network-manager-gnome
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-intel-graphics
+mesa-vulkan-drivers
+zram-tools
 wpasupplicant
 bluez
 blueman
 pipewire
+pipewire-bin
 wireplumber
 libspa-0.2-bluetooth
 pipewire-audio
@@ -122,6 +137,45 @@ swaylock
 plymouth
 plymouth-themes
 EOF
+# UPOLOS keeps a single labwc session. Start the edition selector from the
+# actual labwc session autostart rather than relying on a desktop environment.
+mkdir -p config/includes.chroot/etc/skel/.config/labwc
+cat > config/includes.chroot/etc/skel/.config/labwc/autostart <<'EOF'
+#!/bin/sh
+upolos-profile &
+EOF
+chmod 0755 config/includes.chroot/etc/skel/.config/labwc/autostart
+
+# Lightweight tuning adapted from Lumo OS principles: zram first, bounded
+# journal growth, and conservative cache/writeback settings for 4 GB systems.
+mkdir -p config/includes.chroot/etc/default \
+  config/includes.chroot/etc/systemd/journald.conf.d \
+  config/includes.chroot/etc/sysctl.d \
+  config/hooks/normal
+cat > config/includes.chroot/etc/default/zramswap <<'EOF'
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+EOF
+cat > config/includes.chroot/etc/systemd/journald.conf.d/10-upolos-limits.conf <<'EOF'
+[Journal]
+SystemMaxUse=100M
+RuntimeMaxUse=50M
+SystemMaxFileSize=20M
+EOF
+cat > config/includes.chroot/etc/sysctl.d/90-upolos-low-memory.conf <<'EOF'
+vm.swappiness=100
+vm.vfs_cache_pressure=75
+vm.dirty_background_ratio=5
+vm.dirty_ratio=15
+EOF
+cat > config/hooks/normal/0200-upolos-low-memory.hook.chroot <<'EOF'
+#!/bin/sh
+set -eu
+systemctl enable zramswap.service 2>/dev/null || true
+EOF
+chmod 0755 config/hooks/normal/0200-upolos-low-memory.hook.chroot
+
 cat > config/includes.chroot/etc/skel/.config/openbox/autostart <<'EOF'
 nitrogen --restore &
 picom --config "$HOME/.config/picom/picom.conf" &
@@ -430,6 +484,26 @@ ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
 test -n "$ISO"
 xorriso -indev "$ISO" -ls /isolinux | grep -Fq isolinux.cfg
 echo "ISO boot files verified: $ISO"
+
+# Publish reproducibility metadata beside the image for every CI build.
+sha256sum "$ISO" > SHA256SUMS
+if [[ -s chroot/var/lib/dpkg/status ]]; then
+  awk '/^Package: / { package=$2 } /^Version: / { printf "%s\\t%s\\n", package, $2 }' chroot/var/lib/dpkg/status | sort > PACKAGE-MANIFEST.txt
+else
+  echo "Package database not found in chroot" >&2
+  exit 1
+fi
+{
+  echo "Project: UPOLOS D2"
+  echo "Base: Debian 13 (Trixie)"
+  echo "Architecture: amd64"
+  echo "Source revision: $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "Build time (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "ISO: $(basename "$ISO")"
+} > BUILD-INFO.txt
+test -s SHA256SUMS
+test -s PACKAGE-MANIFEST.txt
+test -s BUILD-INFO.txt
 EOF
 # The tracked .github/workflows/build-iso.yml is the single source of truth.
 chmod +x auto/config scripts/build-iso.sh config/includes.chroot/usr/local/bin/upolos-profile config/includes.chroot/usr/local/sbin/upolos-lock-profile

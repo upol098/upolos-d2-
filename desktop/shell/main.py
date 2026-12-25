@@ -37,7 +37,12 @@ class SystemBridge(QObject):
         self._message = ""
         self._cpu = 0
         self._memory = 0
+        self._bluetooth = "Bluetooth unavailable"
+        self._volume = 0.0
+        self._muted = False
         self.refreshStatus()
+        self.refreshBluetooth()
+        self.refreshAudio()
         self.updateMetrics()
 
     @Property(str, notify=statusChanged)
@@ -51,6 +56,18 @@ class SystemBridge(QObject):
     @Property(int, notify=statusChanged)
     def memoryUsage(self) -> int:
         return self._memory
+
+    @Property(str, notify=statusChanged)
+    def bluetoothStatus(self) -> str:
+        return self._bluetooth
+
+    @Property(float, notify=statusChanged)
+    def volumeLevel(self) -> float:
+        return self._volume
+
+    @Property(bool, notify=statusChanged)
+    def audioMuted(self) -> bool:
+        return self._muted
 
     @Property(str, notify=messageChanged)
     def message(self) -> str:
@@ -93,6 +110,57 @@ class SystemBridge(QObject):
         code, out, err = self._run(["nmcli", "-t", "-f", "STATE,CONNECTIVITY", "general"])
         self._status = out.replace(":", " • ") if code == 0 and out else (err or "NetworkManager unavailable")
         self.statusChanged.emit()
+
+    @Slot()
+    def refreshBluetooth(self) -> None:
+        code, out, err = self._run(["bluetoothctl", "show"])
+        if code == 0:
+            powered = next((line.split(":", 1)[1].strip() for line in out.splitlines() if line.strip().startswith("Powered:")), "unknown")
+            self._bluetooth = "Bluetooth on" if powered == "yes" else "Bluetooth off"
+        else:
+            self._bluetooth = err or "Bluetooth service unavailable"
+        self.statusChanged.emit()
+
+    @Slot()
+    def toggleBluetooth(self) -> None:
+        target = "off" if self._bluetooth == "Bluetooth on" else "on"
+        code, out, err = self._run(["bluetoothctl", "power", target], 10000)
+        self._message = out if code == 0 else (err or "Could not change Bluetooth power")
+        self.refreshBluetooth()
+        self.messageChanged.emit(self._message)
+
+    @Slot()
+    def refreshAudio(self) -> None:
+        code, out, err = self._run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+        if code == 0:
+            import re
+            match = re.search(r"Volume:\s*([0-9.]+)", out)
+            if match:
+                self._volume = max(0.0, min(1.0, float(match.group(1))))
+            self._muted = "[MUTED]" in out
+        else:
+            self._message = err or "Audio service unavailable"
+            self.messageChanged.emit(self._message)
+        self.statusChanged.emit()
+
+    @Slot(float)
+    def setVolume(self, level: float) -> None:
+        level = max(0.0, min(1.0, float(level)))
+        code, out, err = self._run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{level:.2f}"])
+        if code == 0:
+            self._volume = level
+        else:
+            self._message = err or "Could not change volume"
+            self.messageChanged.emit(self._message)
+        self.statusChanged.emit()
+
+    @Slot()
+    def toggleMute(self) -> None:
+        code, out, err = self._run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+        if code != 0:
+            self._message = err or "Could not toggle mute"
+            self.messageChanged.emit(self._message)
+        self.refreshAudio()
 
     @Slot()
     def scanWifi(self) -> None:
@@ -172,6 +240,10 @@ def main() -> int:
     metrics_timer = QTimer()
     metrics_timer.timeout.connect(bridge.updateMetrics)
     metrics_timer.start(2500)
+    controls_timer = QTimer()
+    controls_timer.timeout.connect(bridge.refreshBluetooth)
+    controls_timer.timeout.connect(bridge.refreshAudio)
+    controls_timer.start(20000)
     engine.load(QUrl.fromLocalFile(str(qml)))
     if not engine.rootObjects():
         return 1
