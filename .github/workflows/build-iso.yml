@@ -19,9 +19,16 @@ jobs:
           bash scripts/check-source.sh
       - name: Build ISO
         run: |
-          # Ubuntu's packaged live-build uses the old suite-root Contents URL.
-          # Debian Trixie publishes the index under the main component.
-          sudo sed -i 's|/dists/\${LB_PARENT_DISTRIBUTION}/Contents-|/dists/\${LB_PARENT_DISTRIBUTION}/main/Contents-|g; s|/dists/\${LB_DISTRIBUTION}/Contents-|/dists/\${LB_DISTRIBUTION}/main/Contents-|g' /usr/lib/live/build/lb_chroot_linux-image
+          # Install live-build before patching its Trixie Contents index URL.
+          sudo apt-get update
+          sudo apt-get install -y live-build
+          LIVE_BUILD_HOOK="$(dpkg -L live-build | grep '/lb_chroot_linux-image$' | head -n 1)"
+          if [ -z "$LIVE_BUILD_HOOK" ]; then
+            echo "Could not locate live-build kernel hook"
+            dpkg -L live-build
+            exit 1
+          fi
+          sudo sed -i 's|/dists/${LB_PARENT_DISTRIBUTION}/Contents-|/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-|g; s|/dists/${LB_DISTRIBUTION}/Contents-|/dists/${LB_DISTRIBUTION}/main/Contents-|g' "$LIVE_BUILD_HOOK"
           sudo bash scripts/build-iso.sh
       - name: Upload ISO and checksums
         uses: actions/upload-artifact@v4
