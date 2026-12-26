@@ -22,3 +22,4 @@ printer-driver-gutenprint
 os-prober
 cryptsetup
 btrfs-progs
+isolinux
