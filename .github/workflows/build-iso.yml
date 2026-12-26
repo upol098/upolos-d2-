@@ -22,16 +22,8 @@ jobs:
           bash scripts/check-source.sh
       - name: Build ISO
         run: |
-          # Install live-build and the BIOS bootloader files on the runner.
-          # Debian Trixie's live-build expects the legacy /root/isolinux paths.
           sudo apt-get update
-          sudo apt-get install -y live-build isolinux syslinux-common
-          sudo install -d -m 0755 /root/isolinux
-          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-          sudo test -s /root/isolinux/isolinux.bin
-          sudo test -s /root/isolinux/vesamenu.c32
-
+          sudo apt-get install -y live-build
           LIVE_BUILD_HOOK="$(dpkg -L live-build | grep '/lb_chroot_linux-image$' | head -n 1)"
           if [ -z "$LIVE_BUILD_HOOK" ]; then
             echo "Could not locate live-build kernel hook"
