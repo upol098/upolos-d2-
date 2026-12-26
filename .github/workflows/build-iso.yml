@@ -1,4 +1,7 @@
 name: Build UPOLOS D2 ISO
+concurrency:
+  group: upolos-d2-iso-${{ github.ref }}
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
