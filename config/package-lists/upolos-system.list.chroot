@@ -16,8 +16,6 @@ intel-microcode
 amd64-microcode
 spice-vdagent
 qemu-guest-agent
-virtualbox-guest-utils
-virtualbox-guest-x11
 cups
 system-config-printer
 printer-driver-gutenprint
