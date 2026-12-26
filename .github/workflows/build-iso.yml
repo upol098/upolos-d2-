@@ -9,19 +9,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
-      - name: Install live-build dependencies
-        run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates python3 live-build xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools debootstrap
       - name: Validate source
-        run: bash scripts/check-source.sh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3
+          bash scripts/check-source.sh
       - name: Build ISO
-        run: bash scripts/build-iso.sh
+        run: sudo bash scripts/build-iso.sh
       - name: Upload ISO and checksums
         uses: actions/upload-artifact@v4
         with:
