@@ -17,7 +17,7 @@ jobs:
       - name: Install live-build dependencies
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates live-build xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools debootstrap
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates python3 live-build xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools debootstrap
       - name: Validate source
         run: bash scripts/check-source.sh
       - name: Build ISO
