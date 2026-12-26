@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+# live-build executes this hook inside the target chroot after package
+# installation. The binary syslinux stage later reads these exact paths.
+install -d -m 0755 /root/isolinux
+test -s /usr/lib/ISOLINUX/isolinux.bin
+test -s /usr/lib/syslinux/modules/bios/vesamenu.c32
+install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+test -s /root/isolinux/isolinux.bin
+test -s /root/isolinux/vesamenu.c32
+echo "UPOLOS: BIOS boot files staged inside chroot."
