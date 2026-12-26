@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
+# Stage BIOS boot files where this live-build version expects them.
+install -d -m 0755 /root/isolinux
+cp /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+cp /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+
 # Passwordless admin is deliberately restricted to the live-session account.
 install -d -m 0755 /etc/sudoers.d
 printf '%s\n' 'user ALL=(ALL:ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-upolos-live
