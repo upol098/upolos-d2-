@@ -7,8 +7,3 @@ chmod 0440 /etc/sudoers.d/90-upolos-live
 # On an installed system the first boot runs cleanup and removes the live rule.
 install -d -m 0755 /etc/systemd/system/multi-user.target.wants
 ln -sfn ../upolos-live-cleanup.service /etc/systemd/system/multi-user.target.wants/upolos-live-cleanup.service
-# Debian Trixie stores ISOLINUX and Syslinux modules in split directories.
-# Keep the legacy paths expected by live-build's binary_syslinux stage.
-install -d -m 0755 /usr/lib/syslinux
-ln -sfn /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/isolinux.bin
-ln -sfn /usr/lib/syslinux/modules/bios/vesamenu.c32 /usr/lib/syslinux/vesamenu.c32
