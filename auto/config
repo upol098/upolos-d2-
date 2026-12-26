@@ -7,7 +7,7 @@ lb config noauto \
   --architectures amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --debian-installer none \
+  --debian-installer false \
   --iso-application "UPOLOS D2" \
   --iso-preparer "UPOLOS Project" \
   --iso-publisher "UPOLOS Project" \
