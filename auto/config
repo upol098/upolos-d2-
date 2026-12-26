@@ -3,6 +3,7 @@ set -eu
 lb config noauto \
   --mode debian \
   --distribution trixie \
+  --initsystem systemd \
   --architectures amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
