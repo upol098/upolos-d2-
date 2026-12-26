@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=UPOLOS D2
-Comment=UPOLOS lightweight Wayland desktop
+Name=VEM OS
+Comment=VEM lightweight Wayland desktop
 Exec=labwc
 Type=Application
-DesktopNames=UPOLOS;wlroots
+DesktopNames=VEM;wlroots

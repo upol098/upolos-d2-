@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
-choice="$(zenity --list --title='UPOLOS Control Center' --text='Choose a system setting' --column='Setting' 'Wi-Fi & Network' 'Bluetooth' 'Sound' 'Display' 'Power' 'System Monitor' 'Appearance' 'Lock Screen' --height=360 --width=420 2>/dev/null)" || exit 0
+choice="$(printf '%s\n' 'Network & Wi-Fi' 'Bluetooth' 'Sound' 'Display' 'Appearance' 'System Monitor' 'Lock Screen' 'Power' | wofi --dmenu --prompt 'VEM Quick Settings' --width 390 --height 420)" || exit 0
 case "$choice" in
- 'Wi-Fi & Network') exec nm-connection-editor ;;
- Bluetooth) exec blueman-manager ;;
- Sound) exec pavucontrol ;;
- Display) exec wdisplays ;;
- Power) exec wlogout ;;
- 'System Monitor') exec xfce4-taskmanager ;;
- Appearance) exec lxappearance ;;
- 'Lock Screen') exec swaylock -f ;;
+  'Network & Wi-Fi') exec nm-connection-editor ;;
+  Bluetooth) exec blueman-manager ;;
+  Sound) exec pavucontrol ;;
+  Display) exec wdisplays ;;
+  Appearance) exec lxappearance ;;
+  'System Monitor') exec xfce4-taskmanager ;;
+  'Lock Screen') exec swaylock -f ;;
+  Power) exec wlogout ;;
 esac

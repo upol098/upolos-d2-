@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=VEM OS
+Description=VEM OS login theme with a dark aurora background
+Author=VEM OS contributors
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/upol098/upolos-d2-
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=vem
+Theme-API=2.0

@@ -1,4 +1,4 @@
-name: Build UPOLOS D2 ISO
+name: Build VEM OS ISO
 concurrency:
   group: upolos-d2-iso-${{ github.ref }}
   cancel-in-progress: true
@@ -35,9 +35,9 @@ jobs:
       - name: Upload ISO and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: upolos-d2-amd64-iso
+          name: vem-os-amd64-iso
           path: |
-            dist/UPOLOS-D2-amd64.iso
+            dist/VEM-OS-amd64.iso
             dist/SHA256SUMS
             dist/live-build.log
             dist/build-info.txt

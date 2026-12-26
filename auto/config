@@ -8,10 +8,10 @@ lb config noauto \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
   --debian-installer false \
-  --iso-application "UPOLOS D2" \
-  --iso-preparer "UPOLOS Project" \
-  --iso-publisher "UPOLOS Project" \
-  --iso-volume "UPOLOS_D2" \
+  --iso-application "VEM OS" \
+  --iso-preparer "VEM OS Project" \
+  --iso-publisher "VEM OS Project" \
+  --iso-volume "VEM_OS_1_0" \
   --memtest none \
   --win32-loader false \
   --mirror-bootstrap "https://deb.debian.org/debian/" \
@@ -20,5 +20,5 @@ lb config noauto \
   --mirror-chroot-security "https://deb.debian.org/debian-security/" \
   --mirror-binary-security "https://deb.debian.org/debian-security/" \
   --security false \
-  --bootappend-live "boot=live components quiet splash username=user hostname=upolos-d2 locales=en_US.UTF-8 keyboard-layouts=us" \
+  --bootappend-live "boot=live components quiet splash username=user hostname=vem-os locales=en_US.UTF-8 keyboard-layouts=us" \
   "$@"

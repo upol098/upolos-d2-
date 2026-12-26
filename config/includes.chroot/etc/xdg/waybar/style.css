@@ -1,8 +1,36 @@
-* { font-family: Inter, "Noto Sans", sans-serif; font-size: 13px; }
-window#waybar { background: rgba(18,20,26,0.96); color: #edf1f7; border-bottom: 1px solid rgba(255,255,255,0.10); }
-#custom-menu { color: #8ab4ff; font-weight: 700; padding: 0 14px; }
-#workspaces button { color: #b7c0ce; padding: 0 8px; border-radius: 8px; }
-#workspaces button.active { background: #283b59; color: #fff; }
-#clock, #network, #bluetooth, #pulseaudio, #battery, #custom-control, #custom-power { padding: 0 10px; }
-#custom-control { color: #8ab4ff; }
-#custom-power { color: #ff8585; padding-right: 16px; }
+* {
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar.bar {
+  background: rgba(12, 15, 25, 0.84);
+  color: #f2f5fb;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bar .modules-left, .bar .modules-center, .bar .modules-right { padding: 0 9px; }
+.bar .module { margin: 4px 2px; padding: 0 10px; border-radius: 13px; background: transparent; }
+.bar .module:hover { background: rgba(255, 255, 255, 0.09); }
+.bar #custom-activities { color: #8db4ff; font-weight: 700; letter-spacing: 0.8px; }
+.bar #clock { font-weight: 600; }
+.bar #battery.warning { color: #ffb86b; }
+.bar #battery.critical { color: #ff7777; }
+.bar #custom-quick-settings { color: #a9c7ff; }
+.bar #custom-power { color: #ff9b9b; }
+
+window#waybar.dock {
+  background: rgba(15, 18, 29, 0.78);
+  color: #f2f5fb;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 22px;
+}
+.dock .modules-left, .dock .modules-center, .dock .modules-right { padding: 7px 5px; }
+.dock .module { margin: 4px 2px; padding: 10px 0; border-radius: 14px; font-size: 20px; }
+.dock .module:hover { background: rgba(255, 255, 255, 0.12); }
+.dock #taskbar button { margin: 3px 0; padding: 5px; border-radius: 12px; }
+.dock #taskbar button.active { background: rgba(91, 140, 255, 0.28); }
+tooltip { background: rgba(18, 22, 35, 0.97); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 7px 10px; color: #f2f5fb; }
